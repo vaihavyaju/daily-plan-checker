@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#58cc02" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>30-Day Sprint Quest — Private Multi-Profile & Cloud Tracker</title>
+
+  <!-- Dynamic PWA Manifest for Play-Store-Style Install on Android & Ubuntu -->
+  <link rel="manifest" id="pwaManifestLink" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #f7f7f7;
+      color: #3c3c3c;
+    }
+
+    /* Duolingo-style 3D tactile cards & buttons */
+    .duo-card {
+      background: #ffffff;
+      border: 2px solid #e5e5e5;
+      border-bottom-width: 4px;
+      border-radius: 1.25rem;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .duo-btn {
+      border-bottom-width: 4px;
+      border-radius: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      transition: transform 0.08s ease, filter 0.12s ease, border-bottom-width 0.08s ease;
+      user-select: none;
+    }
+
+    .duo-btn:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+
+    .duo-btn-green {
+      background-color: #58cc02;
+      border-color: #46a302;
+      color: #ffffff;
+    }
+    .duo-btn-green:hover { background-color: #61e002; }
+
+    .duo-btn-amber {
+      background-color: #ffc800;
+      border-color: #e5a500;
+      color: #4b3800;
+    }
+    .duo-btn-amber:hover { background-color: #ffd433; }
+
+    .duo-btn-red {
+      background-color: #ff4b4b;
+      border-color: #d33131;
+      color: #ffffff;
+    }
+    .duo-btn-red:hover { background-color: #ff6666; }
+
+    .duo-btn-blue {
+      background-color: #1cb0f6;
+      border-color: #1185ba;
+      color: #ffffff;
+    }
+    .duo-btn-blue:hover { background-color: #35bcff; }
+
+    .duo-btn-purple {
+      background-color: #ce82ff;
+      border-color: #a54de0;
+      color: #ffffff;
+    }
+    .duo-btn-purple:hover { background-color: #d99bff; }
+
+    .duo-btn-ghost {
+      background-color: #ffffff;
+      border: 2px solid #e5e5e5;
+      border-bottom-width: 4px;
+      color: #4b4b4b;
+    }
+    .duo-btn-ghost:hover { background-color: #f2f2f2; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      70% { transform: scale(1.01); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+
+    @keyframes floatFlame {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-2px) rotate(2deg); }
+    }
+    .flame-anim { display: inline-block; animation: floatFlame 1.8s ease-in-out infinite; }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- ==================== SCREEN 1: HYBRID PRIVATE ACCESS GATE ==================== -->
+  <div id="accessGateScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-b from-emerald-50 via-white to-sky-50">
+    <div class="duo-card max-w-2xl w-full p-5 sm:p-8 space-y-6 animate-pop shadow-md">
+      <!-- Top App Branding & Version Pill -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-gray-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-14 h-14 rounded-3xl bg-[#58cc02] border-b-4 border-[#46a302] flex items-center justify-center text-white text-3xl font-black shadow-sm">
+            ⚡
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-2xl font-black text-gray-800">Sprint Quest</h1>
+              <span class="text-[10px] font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-lg">v3.0 PRIVATE PWA</span>
+            </div>
+            <p class="text-xs font-bold text-gray-500">Private Study, Habit & Goal Tracker</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openOwnerPinPrompt()" class="duo-btn duo-btn-purple px-3 py-2 text-xs flex items-center gap-1.5" title="Owner-only maintenance panel">
+            <span>🛡️</span> Owner Admin
+          </button>
+          <button onclick="openCloudSetupModal()" class="duo-btn duo-btn-blue px-3 py-2 text-xs flex items-center gap-1.5" title="Connect free Firebase Cloud Sync">
+            <span>☁️</span> Cloud Sync
+          </button>
+        </div>
+      </div>
+
+      <!-- Privacy Guarantee Banner -->
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5 flex items-start gap-2.5">
+        <span class="text-xl shrink-0">🔒</span>
+        <p class="text-xs font-bold text-sky-900 leading-relaxed">
+          <span class="font-black">Strict Data Isolation:</span> User profiles are completely hidden from the public screen. Sign in with your private credentials to access your personal schedule, logs, and reports.
+        </p>
+      </div>
+
+      <!-- Storage Engine Switcher: Private Local Account vs Cloud Account -->
+      <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1.5 rounded-2xl">
+        <button id="gateTabPinBtn" onclick="switchGateTab('pin')" class="duo-btn duo-btn-green py-2.5 text-xs sm:text-sm">
+          🔐 Private Local Account
+        </button>
+        <button id="gateTabCloudBtn" onclick="switchGateTab('cloud')" class="duo-btn duo-btn-ghost py-2.5 text-xs sm:text-sm">
+          ☁️ Cloud Account
+        </button>
+      </div>
+
+      <!-- TAB A: PRIVATE LOCAL ACCOUNT (HIDDEN PROFILE LIST — SIGN IN / CREATE ACCOUNT ONLY) -->
+      <div id="gatePinSection" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+          <button id="localModeSignInBtn" type="button" onclick="setLocalAuthMode('signin')" class="duo-btn duo-btn-blue py-2 text-xs">
+            Sign In
+          </button>
+          <button id="localModeSignUpBtn" type="button" onclick="setLocalAuthMode('signup')" class="duo-btn duo-btn-ghost py-2 text-xs">
+            Create Account
+          </button>
+        </div>
+
+        <form onsubmit="submitLocalAccountAuth(event)" class="space-y-3">
+          <div>
+            <label for="localUsernameInput" class="text-[11px] font-black text-gray-500 uppercase block mb-1">Username</label>
+            <input
+              type="text"
+              id="localUsernameInput"
+              autocomplete="off"
+              required
+              class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-gray-800 focus:outline-none focus:border-[#58cc02]"
+            />
+          </div>
+          <div>
+            <label for="localPasswordInput" class="text-[11px] font-black text-gray-500 uppercase block mb-1">Password (min 4 characters)</label>
+            <input
+              type="password"
+              id="localPasswordInput"
+              minlength="4"
+              required
+              class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-gray-800 focus:outline-none focus:border-[#58cc02]"
+            />
+          </div>
+          <p id="localAuthErrorMsg" class="hidden text-xs font-black text-rose-600 bg-rose-50 p-2.5 rounded-xl border border-rose-200"></p>
+          <button type="submit" id="localAuthSubmitBtn" class="duo-btn duo-btn-green w-full py-2.5 text-xs sm:text-sm">
+            Sign In →
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB B: CLOUD ACCOUNT LOGIN (WHEN FIREBASE CONFIG IS CONNECTED) -->
+      <div id="gateCloudSection" class="hidden space-y-4">
+        <div id="cloudNotConfiguredNotice" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-amber-900 uppercase">⚙️ Cloud Sync Not Connected Yet</span>
+            <button onclick="openCloudSetupModal()" class="duo-btn duo-btn-amber px-3 py-1.5 text-xs">
+              Setup Free Cloud Sync →
+            </button>
+          </div>
+          <p class="text-xs font-bold text-amber-800">
+            Use <strong>Private Local Account</strong> immediately with zero setup, or click <strong>Setup Free Cloud Sync</strong> to connect your free Firebase project for multi-device sync.
+          </p>
+        </div>
+
+        <div id="cloudAuthFormWrapper" class="hidden space-y-3">
+          <div class="grid grid-cols-2 gap-2 bg-gray-100 p-1 rounded-xl">
+            <button id="cloudModeSignInBtn" type="button" onclick="setCloudAuthMode('signin')" class="duo-btn duo-btn-blue py-1.5 text-xs">Sign In</button>
+            <button id="cloudModeSignUpBtn" type="button" onclick="setCloudAuthMode('signup')" class="duo-btn duo-btn-ghost py-1.5 text-xs">Create Account</button>
+          </div>
+
+          <form onsubmit="submitCloudAuth(event)" class="space-y-3">
+            <div id="cloudNameRow" class="hidden">
+              <label for="cloudDisplayName" class="text-[11px] font-black text-gray-500 uppercase block mb-1">Username</label>
+              <input type="text" id="cloudDisplayName" class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cloudEmail" class="text-[11px] font-black text-gray-500 uppercase block mb-1">Email Address</label>
+              <input type="email" id="cloudEmail" required class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2 text-xs font-bold" />
+            </div>
+            <div>
+              <label for="cloudPassword" class="text-[11px] font-black text-gray-500 uppercase block mb-1">Password (min 6 characters)</label>
+              <input type="password" id="cloudPassword" minlength="6" required class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2 text-xs font-bold" />
+            </div>
+            <p id="cloudAuthError" class="hidden text-xs font-black text-rose-600 bg-rose-50 p-2 rounded-xl border border-rose-200"></p>
+            <button type="submit" id="cloudSubmitBtn" class="duo-btn duo-btn-green w-full py-2.5 text-xs sm:text-sm">
+              Sign In →
+            </button>
+          </form>
+
+          <button type="button" onclick="submitCloudGoogle()" class="duo-btn duo-btn-ghost w-full py-2 text-xs flex items-center justify-center gap-2">
+            <span>🔵</span> Continue with Google
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SCREEN 2: MAIN WORKSPACE ==================== -->
+  <div id="mainAppContainer" class="hidden">
+
+    <!-- Top Sticky Gamification & Private Identity Header -->
+    <header class="sticky top-0 z-30 bg-white border-b-2 border-gray-200 px-3 sm:px-6 py-3 shadow-sm">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Active Sprint Title -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#58cc02] border-b-4 border-[#46a302] flex items-center justify-center text-white text-xl font-black shadow-sm">
+            ⚡
+          </div>
+          <div>
+            <h1 id="headerSprintTitle" class="text-base sm:text-xl font-black text-gray-800 leading-tight">30-Day Sprint Quest</h1>
+            <p id="headerSprintSubtitle" class="text-xs font-bold text-gray-400">Dec 14, 2026 – Jan 16, 2027 (30 Active Days)</p>
+          </div>
+        </div>
+
+        <!-- Gamification Stats -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-orange-50 border-2 border-orange-200 px-3 py-1.5 rounded-2xl" title="Current Streak">
+            <span class="text-base sm:text-lg flame-anim">🔥</span>
+            <span id="headerStreak" class="font-black text-orange-600 text-sm sm:text-base">0</span>
+            <span class="text-xs font-extrabold text-orange-500 hidden md:inline">STREAK</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-200 px-3 py-1.5 rounded-2xl" title="Total XP">
+            <span class="text-base sm:text-lg">💎</span>
+            <span id="headerXP" class="font-black text-amber-600 text-sm sm:text-base">0 XP</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-sky-50 border-2 border-sky-200 px-3 py-1.5 rounded-2xl" title="Rank Level">
+            <span class="text-base">🛡️</span>
+            <span id="headerLevel" class="font-black text-sky-600 text-xs sm:text-sm">LVL 1 CADET</span>
+          </div>
+
+          <div id="headerFreezeBadge" class="flex items-center gap-1 bg-cyan-50 border-2 border-cyan-200 px-2.5 py-1.5 rounded-2xl" title="Rest day freezes streak">
+            <span class="text-base">❄️</span>
+            <span id="headerFreezeLabel" class="text-xs font-extrabold text-cyan-700">SUNDAY FREEZE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Private Profile Controls Strip -->
+      <div class="max-w-6xl mx-auto mt-2.5 pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="inline-flex items-center gap-1.5 bg-gray-100 border border-gray-200 px-2.5 py-1 rounded-xl font-black text-gray-700">
+            <span>🔒</span>
+            <span id="activeUserLabel">Private Workspace</span>
+          </span>
+          <span id="storageModeBadge" class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl font-extrabold text-emerald-700">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="storageModeText">Private Local Storage</span>
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openScheduleEditorModal()" class="duo-btn duo-btn-blue px-3 py-1 text-xs flex items-center gap-1">
+            <span>⚙️</span> Edit Schedule & Goals
+          </button>
+          <button onclick="openOwnerPinPrompt()" class="duo-btn duo-btn-purple px-2.5 py-1 text-xs" title="Owner Maintenance Panel">
+            🛡️ Owner Admin
+          </button>
+          <button onclick="openCloudSetupModal()" class="duo-btn duo-btn-ghost px-2.5 py-1 text-xs text-sky-700 border-sky-200">
+            ☁️ Cloud Sync
+          </button>
+          <button onclick="lockAndSwitchProfile()" class="duo-btn duo-btn-ghost px-2.5 py-1 text-xs text-rose-600 border-rose-200">
+            🔐 Lock / Switch User
+          </button>
+        </div>
+      </div>
+
+      <!-- Level Progress Bar -->
+      <div class="max-w-6xl mx-auto mt-2.5">
+        <div class="flex justify-between text-[11px] font-extrabold text-gray-400 mb-1">
+          <span id="levelProgressLabel">Level 1 Progress: 0 / 300 XP</span>
+          <span id="overallDaysDoneLabel">0 / 30 Active Days Logged</span>
+        </div>
+        <div class="w-full h-3 bg-gray-200 rounded-full overflow-hidden p-0.5">
+          <div id="levelProgressBar" class="h-full bg-[#58cc02] rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Body -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-5 space-y-6">
+
+      <!-- View Tabs & Backup Utilities -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex gap-2 bg-gray-200/80 p-1.5 rounded-2xl">
+          <button id="tabDailyBtn" onclick="switchView('daily')" class="duo-btn duo-btn-green px-4 py-2 text-sm flex items-center gap-2">
+            <span>🎯</span> Daily Quest Tracker
+          </button>
+          <button id="tabReportBtn" onclick="switchView('report')" class="duo-btn duo-btn-ghost px-4 py-2 text-sm flex items-center gap-2">
+            <span>📊</span> Spreadsheet & Gap Report
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="exportJsonBackup()" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs text-purple-600 border-purple-200">
+            📤 Backup My JSON
+          </button>
+          <label class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs text-purple-600 border-purple-200 cursor-pointer">
+            📥 Restore JSON
+            <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+          <button onclick="confirmResetModal()" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs text-rose-500 border-rose-200">
+            🗑️ Reset Logs
+          </button>
+        </div>
+      </div>
+
+      <!-- Past Unlogged Tasks Accountability Alert -->
+      <div id="pastPendingAlert" class="hidden duo-card bg-rose-50 border-rose-300 p-3.5 flex flex-wrap items-center justify-between gap-3 animate-pop">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">⏰</span>
+          <div>
+            <p id="pastPendingTitle" class="font-black text-rose-800 text-xs sm:text-sm">Accountability Check: Past Tasks Unlogged</p>
+            <p id="pastPendingDesc" class="text-xs font-bold text-rose-600">Review earlier sprint days and mark blocks Done, Partial, or explain why they were Missed.</p>
+          </div>
+        </div>
+        <button onclick="jumpToFirstPastPending()" class="duo-btn duo-btn-red px-3 py-1.5 text-xs shrink-0">
+          Review & Answer →
+        </button>
+      </div>
+
+      <!-- Daily Coach Banner -->
+      <div class="duo-card bg-gradient-to-r from-emerald-50 via-white to-sky-50 p-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-[#58cc02] text-white flex items-center justify-center text-2xl shrink-0 shadow-sm">
+            🦉
+          </div>
+          <div>
+            <p id="coachTitle" class="font-black text-gray-800 text-sm sm:text-base">Ready for Day 1!</p>
+            <p id="coachSubtitle" class="text-xs sm:text-sm font-bold text-gray-500">Complete your scheduled daily blocks to earn XP and build your streak.</p>
+          </div>
+        </div>
+        <div class="hidden md:flex items-center gap-2 text-right">
+          <div>
+            <span class="text-xs font-extrabold text-gray-400 block">DAY'S XP</span>
+            <span id="bannerDayXP" class="text-xl font-black text-[#58cc02]">0 / 100 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== VIEW 1: DAILY QUEST TRACKER ==================== -->
+      <section id="dailyView" class="space-y-6">
+        <!-- Sprint Path Strip -->
+        <div class="duo-card p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 id="sprintPathHeading" class="font-black text-gray-800 text-base">30-Day Sprint Path</h2>
+              <p class="text-xs font-bold text-gray-400">Select any day to log progress. Rest days are automatically marked as Freeze days ❄️.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="stepDay(-1)" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">◀ Prev</button>
+              <select id="dayJumpSelect" onchange="selectDate(this.value)" class="bg-gray-50 border-2 border-gray-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-gray-700 focus:outline-none focus:border-[#1cb0f6]"></select>
+              <button onclick="stepDay(1)" class="duo-btn duo-btn-ghost px-3 py-1.5 text-xs">Next ▶</button>
+            </div>
+          </div>
+
+          <div id="sprintPathContainer" class="flex items-center gap-2.5 overflow-x-auto pb-2 pt-1 no-scrollbar"></div>
+        </div>
+
+        <!-- Active Day Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Left: Scheduled Tasks & Custom Tasks -->
+          <div class="lg:col-span-2 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="selectedDayBadge" class="bg-[#1cb0f6] text-white text-xs font-black px-2.5 py-1 rounded-xl">DAY 1</span>
+                  <h2 id="selectedDateHeading" class="text-xl font-black text-gray-800">Monday, Dec 14, 2026</h2>
+                </div>
+                <p id="selectedDaySubtext" class="text-xs font-bold text-gray-400 mt-0.5">Active Sprint Day</p>
+              </div>
+
+              <button id="markAllDoneBtn" onclick="markAllBlocksDone()" class="duo-btn duo-btn-green px-3.5 py-2 text-xs flex items-center gap-1.5">
+                <span>⚡</span> Complete All Blocks
+              </button>
+            </div>
+
+            <!-- Rest Freeze Card -->
+            <div id="restDayCard" class="hidden duo-card bg-cyan-50/70 border-cyan-200 p-6 text-center space-y-3">
+              <div class="text-4xl">❄️🛋️</div>
+              <h3 id="restDayTitle" class="text-lg font-black text-cyan-900">Sunday Rest & Recovery Freeze</h3>
+              <p class="text-sm font-bold text-cyan-700 max-w-md mx-auto">
+                Protected rest day! Your streak stays safe while you recharge and prep for next week.
+              </p>
+              <div class="pt-2">
+                <label class="inline-flex items-center gap-2 bg-white border-2 border-cyan-200 px-4 py-2 rounded-2xl cursor-pointer font-extrabold text-xs text-cyan-800">
+                  <input type="checkbox" id="restDayBonusCheckbox" onchange="toggleRestDayBonus()" class="w-4 h-4 accent-[#58cc02]" />
+                  <span>Bonus (+15 XP): Completed Weekly YouTube Upload / Prep</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Scheduled Blocks List -->
+            <div id="blocksListContainer" class="space-y-3"></div>
+
+            <!-- Custom Daily One-Off Tasks -->
+            <div class="duo-card p-4 space-y-3">
+              <div>
+                <h3 class="font-black text-gray-800 text-sm flex items-center gap-1.5">
+                  <span>➕</span> Extra One-Off Tasks for Today (+10 XP each)
+                </h3>
+                <p class="text-xs font-bold text-gray-400">Add quick extra tasks specific to today.</p>
+              </div>
+              <form onsubmit="addCustomTask(event)" class="flex gap-2">
+                <input
+                  type="text"
+                  id="customTaskInput"
+                  placeholder="Enter extra task title..."
+                  class="flex-1 bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2 text-sm font-bold text-gray-700 focus:outline-none focus:border-[#1cb0f6]"
+                  required
+                />
+                <button type="submit" class="duo-btn duo-btn-blue px-4 py-2 text-xs shrink-0">Add</button>
+              </form>
+              <div id="customTasksContainer" class="space-y-2"></div>
+            </div>
+          </div>
+
+          <!-- Right: Scorecard & Reflection Note -->
+          <div class="space-y-4">
+            <div class="duo-card p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-black text-gray-800 text-base">Today's Scorecard</h3>
+                <span id="dayStatusPill" class="text-xs font-black px-2.5 py-1 rounded-xl bg-gray-100 text-gray-500">UNLOGGED</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-emerald-50 border-2 border-emerald-100 rounded-2xl p-3 text-center">
+                  <span class="text-xs font-extrabold text-emerald-600 block">XP EARNED</span>
+                  <span id="cardDayXP" class="text-2xl font-black text-emerald-700">0</span>
+                  <span id="cardDayMaxXP" class="text-[11px] font-bold text-emerald-500 block">of 100 base XP</span>
+                </div>
+                <div class="bg-sky-50 border-2 border-sky-100 rounded-2xl p-3 text-center">
+                  <span class="text-xs font-extrabold text-sky-600 block">COMPLETION</span>
+                  <span id="cardDayPct" class="text-2xl font-black text-sky-700">0%</span>
+                  <span id="cardBlocksCount" class="text-[11px] font-bold text-sky-500 block">0/4 blocks done</span>
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="dayNotesInput" class="text-xs font-black text-gray-700 flex items-center justify-between">
+                  <span>📝 Daily Progress & Reflection Note</span>
+                  <span id="noteSavedIndicator" class="text-[11px] font-bold text-emerald-600 opacity-0 transition-opacity">Saved ✓</span>
+                </label>
+                <textarea
+                  id="dayNotesInput"
+                  rows="4"
+                  oninput="saveDayNote(this.value)"
+                  placeholder="Write what you achieved today or key formulas/notes..."
+                  class="w-full bg-gray-50 border-2 border-gray-200 rounded-2xl p-3 text-xs font-bold text-gray-700 focus:outline-none focus:border-[#58cc02] resize-none"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="duo-card bg-amber-50/60 border-amber-200 p-5 space-y-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-2xl">📑</span>
+                <div>
+                  <h3 class="font-black text-gray-800 text-sm">End-of-Month & Custom Reports</h3>
+                  <p class="text-xs font-bold text-gray-500">Check your Spreadsheet & "What You Need to Be vs. Where You Are Now" report anytime.</p>
+                </div>
+              </div>
+              <button onclick="switchView('report')" class="duo-btn duo-btn-amber w-full py-2.5 text-xs">
+                Open Spreadsheet & Gap Report →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: SPREADSHEET & GAP REPORT ==================== -->
+      <section id="reportView" class="hidden space-y-6 animate-pop">
+        <!-- Date Range Selector & CSV Export -->
+        <div class="duo-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-xl font-black text-gray-800 flex items-center gap-2">
+                <span>📊</span> Private Sprint Spreadsheet & Final Report
+              </h2>
+              <p class="text-xs font-bold text-gray-500">
+                View your full 30-day spreadsheet, inspect any custom week/date range, or download CSV.
+              </p>
+            </div>
+            <button onclick="downloadCSV()" class="duo-btn duo-btn-green px-4 py-2.5 text-xs flex items-center gap-2">
+              <span>⬇️</span> Download CSV Spreadsheet
+            </button>
+          </div>
+
+          <div class="pt-2 border-t-2 border-gray-100 flex flex-wrap items-end gap-3">
+            <div class="space-y-1">
+              <label class="text-[11px] font-black text-gray-500 uppercase block">Quick Range Presets</label>
+              <div id="reportPresetButtons" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="flex flex-wrap items-end gap-2 ml-auto">
+              <div>
+                <label for="reportStartSelect" class="text-[11px] font-black text-gray-500 uppercase block mb-1">From</label>
+                <select id="reportStartSelect" onchange="renderReport()" class="bg-gray-50 border-2 border-gray-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-gray-700"></select>
+              </div>
+              <div>
+                <label for="reportEndSelect" class="text-[11px] font-black text-gray-500 uppercase block mb-1">To</label>
+                <select id="reportEndSelect" onchange="renderReport()" class="bg-gray-50 border-2 border-gray-200 rounded-xl px-3 py-1.5 text-xs font-extrabold text-gray-700"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="duo-card p-4">
+            <span class="text-xs font-extrabold text-gray-400 uppercase">Overall Completion</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="repCompletionPct" class="text-2xl sm:text-3xl font-black text-[#58cc02]">0%</span>
+              <span id="repActiveDaysCount" class="text-xs font-bold text-gray-500">0 active days</span>
+            </div>
+          </div>
+          <div class="duo-card p-4">
+            <span class="text-xs font-extrabold text-gray-400 uppercase">Total Range XP</span>
+            <div class="flex items-baseline gap-2 mt-1">
+              <span id="repTotalXP" class="text-2xl sm:text-3xl font-black text-amber-500">0 XP</span>
+              <span id="repMaxXP" class="text-xs font-bold text-gray-500">/ 0 max</span>
+            </div>
+          </div>
+          <div class="duo-card p-4">
+            <span class="text-xs font-extrabold text-gray-400 uppercase">Strongest Block</span>
+            <p id="repStrongestBlock" class="text-sm sm:text-base font-black text-sky-600 mt-1.5 leading-snug">—</p>
+            <span id="repStrongestPct" class="text-xs font-bold text-gray-400">0% success rate</span>
+          </div>
+          <div class="duo-card p-4">
+            <span class="text-xs font-extrabold text-gray-400 uppercase">Needs Attention</span>
+            <p id="repWeakestBlock" class="text-sm sm:text-base font-black text-rose-500 mt-1.5 leading-snug">—</p>
+            <span id="repWeakestPct" class="text-xs font-bold text-gray-400">Most missed/partial</span>
+          </div>
+        </div>
+
+        <!-- WHAT YOU NEED TO BE VS. WHERE YOU ARE NOW -->
+        <div class="duo-card p-5 space-y-5 border-purple-200 bg-gradient-to-br from-white via-purple-50/20 to-sky-50/20">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-gray-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-[#ce82ff] border-b-4 border-[#a54de0] text-white flex items-center justify-center text-xl">
+                🎯
+              </div>
+              <div>
+                <h3 class="text-lg font-black text-gray-800">What You Need to Be vs. Where You Are Now</h3>
+                <p class="text-xs font-bold text-gray-500">End-of-Sprint Target Benchmarks vs. Your Logged Reality</p>
+              </div>
+            </div>
+            <span id="gapOverallVerdict" class="text-xs font-black px-3 py-1.5 rounded-xl bg-purple-100 text-purple-800">
+              READINESS: CALCULATING...
+            </span>
+          </div>
+
+          <div id="targetVsRealityGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+            <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-4 space-y-2.5">
+              <h4 class="font-black text-rose-900 text-sm flex items-center gap-1.5">
+                <span>🔍</span> Why Tasks Were Missed (Root Cause Breakdown)
+              </h4>
+              <div id="missReasonsBreakdown" class="space-y-2 text-xs font-bold text-rose-800"></div>
+            </div>
+
+            <div class="bg-emerald-50/70 border-2 border-emerald-200 rounded-2xl p-4 space-y-2.5">
+              <h4 class="font-black text-emerald-900 text-sm flex items-center gap-1.5">
+                <span>🛠️</span> Actionable Fixes for Your Next Phase
+              </h4>
+              <ul id="correctiveActionsList" class="space-y-1.5 text-xs font-bold text-emerald-800 list-disc pl-4"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Spreadsheet Table -->
+        <div class="duo-card overflow-hidden">
+          <div class="p-4 bg-gray-50 border-b-2 border-gray-200 flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-black text-gray-800 text-sm">Master Spreadsheet Log (Click any row to edit that day)</h3>
+            <div class="flex items-center gap-3 text-xs font-extrabold">
+              <span class="flex items-center gap-1 text-emerald-600"><span class="w-2.5 h-2.5 rounded-full bg-[#58cc02] inline-block"></span> Done</span>
+              <span class="flex items-center gap-1 text-amber-600"><span class="w-2.5 h-2.5 rounded-full bg-[#ffc800] inline-block"></span> Partial</span>
+              <span class="flex items-center gap-1 text-rose-600"><span class="w-2.5 h-2.5 rounded-full bg-[#ff4b4b] inline-block"></span> Missed</span>
+              <span class="flex items-center gap-1 text-gray-400"><span class="w-2.5 h-2.5 rounded-full bg-gray-300 inline-block"></span> Pending</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr id="reportTableHeadRow" class="bg-gray-100/80 border-b-2 border-gray-200 text-[11px] font-black text-gray-500 uppercase"></tr>
+              </thead>
+              <tbody id="reportTableBody" class="divide-y divide-gray-200 text-xs font-bold"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL 1: CREATE NEW PIN-PROTECTED PROFILE ==================== -->
+  <div id="createProfileModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="duo-card max-w-md w-full p-5 sm:p-6 space-y-4 animate-pop">
+      <div class="flex items-center justify-between border-b-2 border-gray-100 pb-3">
+        <h3 class="text-lg font-black text-gray-800">Create New Private Profile</h3>
+        <button onclick="closeCreateProfileModal()" class="text-gray-400 hover:text-gray-700 font-black px-2">✕</button>
+      </div>
+
+      <form onsubmit="submitCreateProfile(event)" class="space-y-3">
+        <div>
+          <label class="text-[11px] font-black text-gray-500 uppercase block mb-1">Profile Name (e.g., Brother's Name)</label>
+          <input type="text" id="newProfName" placeholder="Enter name..." required class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-black text-gray-500 uppercase block mb-1">Choose a Private 4-Digit PIN *</label>
+          <input type="password" id="newProfPin" inputmode="numeric" maxlength="4" pattern="\d{4}" placeholder="e.g., 1234" required class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3.5 py-2 text-center text-sm font-black tracking-[0.3em]" />
+        </div>
+        <div>
+          <label class="text-[11px] font-black text-gray-500 uppercase block mb-1">Starting Schedule Template</label>
+          <select id="newProfTemplate" class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="custom">Custom Starter Schedule (Editable anytime)</option>
+            <option value="eee_preset">EEE & e-Yantra 30-Day Preset (Dec 14 – Jan 16)</option>
+          </select>
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeCreateProfileModal()" class="duo-btn duo-btn-ghost flex-1 py-2.5 text-xs">Cancel</button>
+          <button type="submit" class="duo-btn duo-btn-green flex-1 py-2.5 text-xs">Create & Open →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: EDIT SCHEDULE & TARGET GOALS ==================== -->
+  <div id="scheduleEditorModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="duo-card max-w-3xl w-full p-5 sm:p-6 space-y-5 animate-pop my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-gray-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#1cb0f6] border-b-4 border-[#1185ba] text-white flex items-center justify-center text-xl">⚙️</div>
+          <div>
+            <h3 class="text-lg font-black text-gray-800">Build & Customize Your Schedule</h3>
+            <p class="text-xs font-bold text-gray-500">Set your own sprint title, dates, daily time blocks, and end-of-sprint goals.</p>
+          </div>
+        </div>
+        <button onclick="closeScheduleEditorModal()" class="text-gray-400 hover:text-gray-700 font-black px-2">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-gray-50 p-3.5 rounded-2xl border-2 border-gray-200">
+        <div class="sm:col-span-2">
+          <label class="text-[11px] font-black text-gray-500 uppercase block mb-1">Sprint Title</label>
+          <input type="text" id="editSprintTitle" placeholder="Enter your sprint title" class="w-full bg-white border-2 border-gray-200 rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-black text-gray-500 uppercase block mb-1">Start Date</label>
+          <input type="date" id="editSprintStartDate" class="w-full bg-white border-2 border-gray-200 rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <div>
+          <label class="text-[11px] font-black text-gray-500 uppercase block mb-1">Active Days</label>
+          <input type="number" id="editSprintActiveDays" min="7" max="90" class="w-full bg-white border-2 border-gray-200 rounded-xl px-3 py-2 text-xs font-bold" />
+        </div>
+        <div class="sm:col-span-4">
+          <label class="text-[11px] font-black text-gray-500 uppercase block mb-1">Weekly Rest Freeze Day</label>
+          <select id="editRestDayOfWeek" class="w-full bg-white border-2 border-gray-200 rounded-xl px-3 py-2 text-xs font-bold">
+            <option value="0">Sunday (Rest Freeze ❄️)</option>
+            <option value="6">Saturday</option>
+            <option value="-1">None (Every Day Active)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h4 class="font-black text-gray-800 text-sm">Daily Scheduled Time Blocks</h4>
+          <button type="button" onclick="addScheduleBlockRow()" class="duo-btn duo-btn-blue px-3 py-1.5 text-xs">+ Add Time Block</button>
+        </div>
+        <div id="editorBlocksContainer" class="space-y-2.5"></div>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-3 border-t-2 border-gray-100">
+        <button type="button" onclick="closeScheduleEditorModal()" class="duo-btn duo-btn-ghost px-4 py-2.5 text-xs">Cancel</button>
+        <button type="button" onclick="saveScheduleEditorChanges()" class="duo-btn duo-btn-green px-5 py-2.5 text-xs">Save Schedule ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: MISSED-TASK ACCOUNTABILITY ==================== -->
+  <div id="missedModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
+    <div class="duo-card max-w-md w-full p-5 sm:p-6 space-y-4 animate-pop border-rose-300">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#ff4b4b] border-b-4 border-[#d33131] text-white flex items-center justify-center text-xl shrink-0">🛑</div>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-gray-800">Missed-Task Accountability</h3>
+            <p id="missedModalTaskLabel" class="text-xs font-extrabold text-rose-600">Block</p>
+          </div>
+        </div>
+        <button onclick="closeMissedModal(true)" class="text-gray-400 hover:text-gray-700 font-black px-2">✕</button>
+      </div>
+
+      <p class="text-xs font-bold text-gray-600">
+        Answer why this block was <span class="text-rose-600 font-black">MISSED</span> so your final report pinpoints the exact fix:
+      </p>
+
+      <div class="space-y-1.5">
+        <label class="text-[11px] font-black text-gray-500 uppercase block">1. Select Primary Reason *</label>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="selectMissTag('Fatigue / Sleepy')" class="miss-tag-btn duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs">😴 Fatigue / Sleepy</button>
+          <button type="button" onclick="selectMissTag('College / Event Delay')" class="miss-tag-btn duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs">🏫 College / Event Delay</button>
+          <button type="button" onclick="selectMissTag('Distraction / Phone')" class="miss-tag-btn duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs">📱 Distraction / Phone</button>
+          <button type="button" onclick="selectMissTag('Hardware / Teammate Blocker')" class="miss-tag-btn duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs">🔧 Hardware / Teammate Blocker</button>
+          <button type="button" onclick="selectMissTag('Poor Time Management')" class="miss-tag-btn duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs">⏳ Poor Time Management</button>
+          <button type="button" onclick="selectMissTag('Health / Personal Errand')" class="miss-tag-btn duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs">🩺 Health / Personal Errand</button>
+        </div>
+      </div>
+
+      <div class="space-y-1">
+        <label for="missReasonDetailInput" class="text-[11px] font-black text-gray-500 uppercase block">2. Specific Reason Details *</label>
+        <input type="text" id="missReasonDetailInput" placeholder="Enter reason details..." class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3 py-2 text-xs font-bold" />
+      </div>
+
+      <div class="space-y-1">
+        <label for="missFixTomorrowInput" class="text-[11px] font-black text-gray-500 uppercase block">3. What I will fix tomorrow *</label>
+        <input type="text" id="missFixTomorrowInput" placeholder="Enter action plan for tomorrow..." class="w-full bg-emerald-50/40 border-2 border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold" />
+      </div>
+
+      <div class="space-y-1">
+        <label for="missFixTomorrowInput" class="text-[11px] font-black text-gray-500 uppercase block">3. What I will fix tomorrow *</label>
+        <input type="text" id="missFixTomorrowInput" placeholder="e.g., Put phone on silent 5 mins before block..." class="w-full bg-emerald-50/40 border-2 border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold" />
+      </div>
+
+      <p id="missedModalError" class="hidden text-xs font-black text-rose-600">Select a reason tag or write a brief explanation first.</p>
+
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeMissedModal(true)" class="duo-btn duo-btn-ghost flex-1 py-2.5 text-xs">Cancel</button>
+        <button type="button" onclick="saveMissedAccountability()" class="duo-btn duo-btn-red flex-1 py-2.5 text-xs">Save Accountability Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: OWNER MAINTENANCE PANEL ==================== -->
+  <div id="ownerAdminModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="duo-card max-w-2xl w-full p-5 sm:p-6 space-y-4 animate-pop border-purple-300 my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-gray-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#ce82ff] border-b-4 border-[#a54de0] text-white flex items-center justify-center text-xl">🛡️</div>
+          <div>
+            <h3 class="text-lg font-black text-gray-800">Owner Maintenance Panel</h3>
+            <p class="text-xs font-bold text-gray-500">Exclusive to App Owner — Manage profiles, inspect health & export backups.</p>
+          </div>
+        </div>
+        <button onclick="closeOwnerAdminModal()" class="text-gray-400 hover:text-gray-700 font-black px-2">✕</button>
+      </div>
+
+      <!-- Owner PIN Gate Inside Modal -->
+      <div id="ownerPinGateBox" class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-4 space-y-3">
+        <p class="text-xs font-black text-purple-900">Enter Owner Password (Default: <span class="underline">0000</span> — update below after unlocking):</p>
+        <form onsubmit="verifyOwnerPin(event)" class="flex gap-2">
+          <input type="password" id="ownerPinVerifyInput" minlength="4" required class="flex-1 bg-white border-2 border-purple-300 rounded-xl px-3.5 py-2 text-center text-base font-black tracking-widest" />
+          <button type="submit" class="duo-btn duo-btn-purple px-5 py-2 text-xs">Unlock Admin</button>
+        </form>
+        <p id="ownerPinVerifyError" class="hidden text-xs font-black text-rose-600">Incorrect Owner Password.</p>
+      </div>
+
+      <!-- Unlocked Owner Controls -->
+      <div id="ownerUnlockedPanel" class="hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-gray-50 p-3 rounded-2xl border border-gray-200">
+          <div class="text-xs font-bold text-gray-700">
+            Update Owner Password:
+          </div>
+          <form onsubmit="updateOwnerMasterPin(event)" class="flex items-center gap-2">
+            <input type="password" id="newOwnerMasterPinInput" minlength="4" placeholder="New password" required class="w-40 bg-white border border-gray-300 rounded-xl px-3 py-1.5 text-center text-xs font-black" />
+            <button type="submit" class="duo-btn duo-btn-blue px-3 py-1.5 text-xs">Update</button>
+          </form>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-black text-gray-500 uppercase">Registered Accounts (Owner Maintenance Only)</h4>
+          <div id="ownerProfilesTable" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: CLOUD SYNC & FIREBASE SECURITY RULES HELPER ==================== -->
+  <div id="cloudSetupModal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="duo-card max-w-2xl w-full p-5 sm:p-6 space-y-4 animate-pop border-sky-300 my-8 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b-2 border-gray-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-[#1cb0f6] border-b-4 border-[#1185ba] text-white flex items-center justify-center text-xl">☁️</div>
+          <div>
+            <h3 class="text-lg font-black text-gray-800">Free Cloud Sync & Privacy Rules Setup</h3>
+            <p class="text-xs font-bold text-gray-500">100% Free Firebase Spark Plan — Syncs phone & laptop with strict per-user isolation.</p>
+          </div>
+        </div>
+        <button onclick="closeCloudSetupModal()" class="text-gray-400 hover:text-gray-700 font-black px-2">✕</button>
+      </div>
+
+      <!-- Step 1: Copy 8-Line Firestore Privacy Rules -->
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-black text-sky-900">Step 1: Paste these 8 lines in Firebase → Firestore Database → Rules</span>
+          <button type="button" onclick="copyFirestoreRules()" class="duo-btn duo-btn-blue px-3 py-1.5 text-xs shrink-0">
+            📋 Copy Privacy Rules
+          </button>
+        </div>
+        <pre id="firestoreRulesCode" class="bg-gray-900 text-emerald-300 p-3 rounded-xl text-[11px] overflow-x-auto font-mono leading-relaxed">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null && request.auth.token.email == "vaihavyaju@gmail.com";
+    }
+    match /users/{userId}/{document=**} {
+      allow read, write: if (request.auth != null && request.auth.uid == userId) || isOwner();
+    }
+  }
+}</pre>
+      </div>
+
+      <!-- Step 2: Paste Firebase Config JSON -->
+      <div class="space-y-2">
+        <label class="text-xs font-black text-gray-700 block">
+          Step 2: Paste your Firebase Web App Config (from Firebase Project Settings → General)
+        </label>
+        <textarea
+          id="firebaseConfigTextarea"
+          rows="5"
+          placeholder='{"apiKey": "AIza...", "authDomain": "your-app.firebaseapp.com", "projectId": "your-app", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}'
+          class="w-full bg-gray-50 border-2 border-gray-200 rounded-2xl p-3 text-xs font-mono text-gray-700 focus:outline-none focus:border-[#1cb0f6]"
+        ></textarea>
+        <p id="cloudConfigStatusMsg" class="text-xs font-bold text-gray-500"></p>
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-2 pt-2 border-t-2 border-gray-100">
+        <button type="button" onclick="clearSavedFirebaseConfig()" class="duo-btn duo-btn-ghost px-3 py-2 text-xs text-rose-600">
+          Disconnect Cloud
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeCloudSetupModal()" class="duo-btn duo-btn-ghost px-4 py-2 text-xs">Close</button>
+          <button type="button" onclick="saveFirebaseConfigFromModal()" class="duo-btn duo-btn-green px-5 py-2 text-xs">
+            Save & Enable Cloud Sync ✓
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: RESET LOGS CONFIRMATION ==================== -->
+  <div id="resetModal" class="fixed inset-0 z-50 bg-black/50 hidden items-center justify-center p-4">
+    <div class="duo-card max-w-sm w-full p-6 text-center space-y-4 animate-pop">
+      <div class="text-4xl">⚠️</div>
+      <h3 class="text-lg font-black text-gray-800">Reset Your Logged Progress?</h3>
+      <p class="text-xs font-bold text-gray-500">
+        Clears your task check-ins, notes, and XP back to Day 1 (keeps your schedule blocks intact). Only affects your active profile.
+      </p>
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeResetModal()" class="duo-btn duo-btn-ghost flex-1 py-2.5 text-xs">Cancel</button>
+        <button onclick="executeReset()" class="duo-btn duo-btn-red flex-1 py-2.5 text-xs">Yes, Reset Logs</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div class="bg-gray-900 text-white px-4 py-3 rounded-2xl shadow-lg font-extrabold text-xs flex items-center gap-2 border-2 border-gray-700">
+      <span id="toastIcon">🎉</span>
+      <span id="toastMsg">+25 XP Earned!</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 2. BLANK SCHEDULE BUILDER TEMPLATE FOR EVERY NEW USER
+    // =========================================================================
+    function createBlankUserConfig(username) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      return {
+        sprintTitle: `${username}'s 30-Day Sprint`,
+        startDate: `${yyyy}-${mm}-${dd}`,
+        activeDaysCount: 30,
+        restDayOfWeek: 0,
+        blocks: []
+      };
+    }
+
+    // =========================================================================
+    // 3. HYBRID STORAGE ENGINE (HIDDEN ISOLATED ACCOUNTS + OPTIONAL CLOUD)
+    // =========================================================================
+    const REGISTRY_KEY = 'sprint_quest_private_registry_v3';
+    const FIREBASE_CFG_KEY = 'sprint_quest_user_firebase_cfg_v1';
+
+    function loadRegistry() {
+      try {
+        const raw = localStorage.getItem(REGISTRY_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.accounts)) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+
+      const emptyReg = {
+        ownerPassword: '0000',
+        accounts: []
+      };
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(emptyReg));
+      return emptyReg;
+    }
+
+    function saveRegistry(reg) {
+      localStorage.setItem(REGISTRY_KEY, JSON.stringify(reg));
+    }
+
+    function getAccountStorageKey(accountId) {
+      return `sprint_quest_isolated_ws_${accountId}`;
+    }
+
+    // Active Session State
+    let activeSession = null; // { mode: 'local' | 'cloud', id, name, email }
+    let activeData = { config: null, selectedDate: null, records: {} };
+    let SPRINT_DAYS = [];
+    let localAuthMode = 'signin';
+
+    // Firebase Runtime Objects
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbUnsubscribe = null;
+    let cloudAuthMode = 'signin';
+    let isApplyingCloudSnapshot = false;
+
+    function initOptionalFirebase() {
+      try {
+        const savedCfgRaw = localStorage.getItem(FIREBASE_CFG_KEY);
+        if (!savedCfgRaw) return false;
+        const cfg = JSON.parse(savedCfgRaw);
+        if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
+
+        fbApp = initializeApp(cfg);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        document.getElementById('cloudNotConfiguredNotice').classList.add('hidden');
+        document.getElementById('cloudAuthFormWrapper').classList.remove('hidden');
+        document.getElementById('cloudConfigStatusMsg').textContent = `✅ Connected to Firebase Project: ${cfg.projectId}`;
+
+        onAuthStateChanged(fbAuth, (user) => {
+          if (user) {
+            startCloudUserSession(user);
+          }
+        });
+        return true;
+      } catch (err) {
+        console.warn('Firebase config parse/init error:', err);
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 4. ACCESS GATE UI (HIDDEN PROFILES — SIGN IN / CREATE ACCOUNT ONLY)
+    // =========================================================================
+    window.switchGateTab = function (tab) {
+      const pinBtn = document.getElementById('gateTabPinBtn');
+      const cloudBtn = document.getElementById('gateTabCloudBtn');
+      const pinSec = document.getElementById('gatePinSection');
+      const cloudSec = document.getElementById('gateCloudSection');
+
+      if (tab === 'cloud') {
+        cloudBtn.className = 'duo-btn duo-btn-blue py-2.5 text-xs sm:text-sm';
+        pinBtn.className = 'duo-btn duo-btn-ghost py-2.5 text-xs sm:text-sm';
+        pinSec.classList.add('hidden');
+        cloudSec.classList.remove('hidden');
+      } else {
+        pinBtn.className = 'duo-btn duo-btn-green py-2.5 text-xs sm:text-sm';
+        cloudBtn.className = 'duo-btn duo-btn-ghost py-2.5 text-xs sm:text-sm';
+        cloudSec.classList.add('hidden');
+        pinSec.classList.remove('hidden');
+      }
+    };
+
+    window.setLocalAuthMode = function (mode) {
+      localAuthMode = mode;
+      const signInBtn = document.getElementById('localModeSignInBtn');
+      const signUpBtn = document.getElementById('localModeSignUpBtn');
+      const submitBtn = document.getElementById('localAuthSubmitBtn');
+      const errEl = document.getElementById('localAuthErrorMsg');
+      errEl.classList.add('hidden');
+
+      if (mode === 'signup') {
+        signUpBtn.className = 'duo-btn duo-btn-blue py-2 text-xs';
+        signInBtn.className = 'duo-btn duo-btn-ghost py-2 text-xs';
+        submitBtn.textContent = 'Create Account & Build Schedule →';
+      } else {
+        signInBtn.className = 'duo-btn duo-btn-blue py-2 text-xs';
+        signUpBtn.className = 'duo-btn duo-btn-ghost py-2 text-xs';
+        submitBtn.textContent = 'Sign In →';
+      }
+    };
+
+    window.submitLocalAccountAuth = function (e) {
+      e.preventDefault();
+      const usernameRaw = document.getElementById('localUsernameInput').value.trim();
+      const password = document.getElementById('localPasswordInput').value;
+      const errEl = document.getElementById('localAuthErrorMsg');
+      errEl.classList.add('hidden');
+
+      if (!usernameRaw || password.length < 4) {
+        errEl.textContent = 'Enter a valid username and password (min 4 characters).';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const normKey = usernameRaw.toLowerCase();
+      const reg = loadRegistry();
+      const existing = reg.accounts.find(a => a.usernameKey === normKey);
+
+      if (localAuthMode === 'signup') {
+        if (existing) {
+          errEl.textContent = 'Username already exists. Switch to Sign In or choose a different username.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        const newId = 'acct_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const newAcct = {
+          id: newId,
+          username: usernameRaw,
+          usernameKey: normKey,
+          password,
+          createdAt: new Date().toISOString()
+        };
+        reg.accounts.push(newAcct);
+        saveRegistry(reg);
+
+        const initialData = {
+          config: createBlankUserConfig(usernameRaw),
+          selectedDate: null,
+          records: {}
+        };
+        localStorage.setItem(getAccountStorageKey(newId), JSON.stringify(initialData));
+
+        document.getElementById('localUsernameInput').value = '';
+        document.getElementById('localPasswordInput').value = '';
+        openLocalAccountWorkspace(newAcct, true);
+      } else {
+        if (!existing || existing.password !== password) {
+          errEl.textContent = 'Invalid username or password.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        document.getElementById('localUsernameInput').value = '';
+        document.getElementById('localPasswordInput').value = '';
+        openLocalAccountWorkspace(existing, false);
+      }
+    };
+
+    function openLocalAccountWorkspace(acct, isBrandNew) {
+      activeSession = {
+        mode: 'local',
+        id: acct.id,
+        name: acct.username
+      };
+
+      try {
+        const raw = localStorage.getItem(getAccountStorageKey(acct.id));
+        activeData = raw ? JSON.parse(raw) : {
+          config: createBlankUserConfig(acct.username),
+          selectedDate: null,
+          records: {}
+        };
+      } catch (e) {
+        activeData = { config: createBlankUserConfig(acct.username), selectedDate: null, records: {} };
+      }
+
+      document.getElementById('activeUserLabel').textContent = `${acct.username} (Private)`;
+      document.getElementById('storageModeBadge').className = 'inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-xl font-extrabold text-emerald-700';
+      document.getElementById('storageModeText').textContent = 'Isolated Private Workspace';
+
+      rebuildSprintCalendar();
+      initReportSelectors();
+      document.getElementById('accessGateScreen').classList.add('hidden');
+      document.getElementById('mainAppContainer').classList.remove('hidden');
+      renderAll();
+
+      if (isBrandNew || !activeData.config.blocks || activeData.config.blocks.length === 0) {
+        openScheduleEditorModal();
+        showToast('⚙️', 'Add your daily time blocks and target goals to begin!');
+      } else {
+        showToast('🔓', `Welcome back, ${acct.username}!`);
+      }
+    }
+
+    window.lockAndSwitchProfile = async function () {
+      if (fbUnsubscribe) {
+        fbUnsubscribe();
+        fbUnsubscribe = null;
+      }
+      if (activeSession && activeSession.mode === 'cloud' && fbAuth) {
+        try { await signOut(fbAuth); } catch (e) {}
+      }
+      activeSession = null;
+      document.getElementById('mainAppContainer').classList.add('hidden');
+      document.getElementById('accessGateScreen').classList.remove('hidden');
+      showToast('🔒', 'Workspace locked! Your private data is hidden.');
+    };
+
+    // =========================================================================
+    // 5. CLOUD AUTH & STRICT PER-USER FIRESTORE SYNC
+    // =========================================================================
+    window.setCloudAuthMode = function (mode) {
+      cloudAuthMode = mode;
+      const signInBtn = document.getElementById('cloudModeSignInBtn');
+      const signUpBtn = document.getElementById('cloudModeSignUpBtn');
+      const nameRow = document.getElementById('cloudNameRow');
+      const submitBtn = document.getElementById('cloudSubmitBtn');
+
+      if (mode === 'signup') {
+        signUpBtn.className = 'duo-btn duo-btn-blue py-1.5 text-xs';
+        signInBtn.className = 'duo-btn duo-btn-ghost py-1.5 text-xs';
+        nameRow.classList.remove('hidden');
+        submitBtn.textContent = 'Create Account & Build Schedule →';
+      } else {
+        signInBtn.className = 'duo-btn duo-btn-blue py-1.5 text-xs';
+        signUpBtn.className = 'duo-btn duo-btn-ghost py-1.5 text-xs';
+        nameRow.classList.add('hidden');
+        submitBtn.textContent = 'Sign In →';
+      }
+    };
+
+    window.submitCloudAuth = async function (e) {
+      e.preventDefault();
+      if (!fbAuth) return;
+      const email = document.getElementById('cloudEmail').value.trim();
+      const password = document.getElementById('cloudPassword').value;
+      const name = document.getElementById('cloudDisplayName').value.trim();
+      const errEl = document.getElementById('cloudAuthError');
+      errEl.classList.add('hidden');
+
+      try {
+        if (cloudAuthMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(fbAuth, email, password);
+          if (name) await updateProfile(cred.user, { displayName: name });
+        } else {
+          await signInWithEmailAndPassword(fbAuth, email, password);
+        }
+      } catch (err) {
+        errEl.textContent = (err.message || 'Authentication failed').replace('Firebase: ', '');
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    window.submitCloudGoogle = async function () {
+      if (!fbAuth) return;
+      try {
+        await signInWithPopup(fbAuth, new GoogleAuthProvider());
+      } catch (err) {
+        const errEl = document.getElementById('cloudAuthError');
+        errEl.textContent = (err.message || 'Google Sign-In failed').replace('Firebase: ', '');
+        errEl.classList.remove('hidden');
+      }
+    };
+
+    function startCloudUserSession(user) {
+      const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
+      activeSession = {
+        mode: 'cloud',
+        id: user.uid,
+        name: displayName,
+        email: user.email || ''
+      };
+
+      document.getElementById('activeUserLabel').textContent = `${displayName} (${user.email})`;
+      document.getElementById('storageModeBadge').className = 'inline-flex items-center gap-1.5 bg-sky-50 border border-sky-200 px-2.5 py-1 rounded-xl font-extrabold text-sky-700';
+      document.getElementById('storageModeText').textContent = 'Synced to Private Cloud';
+
+      if (fbUnsubscribe) fbUnsubscribe();
+      const userDocRef = doc(fbDb, 'users', user.uid, 'sprintQuestData', 'workspace');
+
+      fbUnsubscribe = onSnapshot(userDocRef, (snap) => {
+        if (snap.exists()) {
+          isApplyingCloudSnapshot = true;
+          const remote = snap.data();
+          activeData = {
+            config: remote.config || createBlankUserConfig(displayName),
+            selectedDate: remote.selectedDate || null,
+            records: remote.records || {}
+          };
+          rebuildSprintCalendar();
+          initReportSelectors();
+          document.getElementById('accessGateScreen').classList.add('hidden');
+          document.getElementById('mainAppContainer').classList.remove('hidden');
+          renderAll();
+          isApplyingCloudSnapshot = false;
+        } else {
+          activeData = {
+            config: createBlankUserConfig(displayName),
+            selectedDate: null,
+            records: {}
+          };
+          persistActiveData();
+          rebuildSprintCalendar();
+          initReportSelectors();
+          document.getElementById('accessGateScreen').classList.add('hidden');
+          document.getElementById('mainAppContainer').classList.remove('hidden');
+          renderAll();
+          openScheduleEditorModal();
+        }
+      });
+    }
+
+    async function persistActiveData() {
+      if (!activeSession) return;
+      if (activeSession.mode === 'local') {
+        localStorage.setItem(getAccountStorageKey(activeSession.id), JSON.stringify(activeData));
+      } else if (activeSession.mode === 'cloud' && fbDb && !isApplyingCloudSnapshot) {
+        try {
+          const userDocRef = doc(fbDb, 'users', activeSession.id, 'sprintQuestData', 'workspace');
+          await setDoc(userDocRef, {
+            ownerEmail: activeSession.email,
+            updatedAt: new Date().toISOString(),
+            config: activeData.config,
+            selectedDate: activeData.selectedDate,
+            records: activeData.records
+          });
+        } catch (e) {
+          console.error('Cloud save error:', e);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. OWNER MAINTENANCE PANEL (EXCLUSIVE TO APP OWNER)
+    // =========================================================================
+    window.openOwnerPinPrompt = function () {
+      document.getElementById('ownerPinVerifyInput').value = '';
+      document.getElementById('ownerPinVerifyError').classList.add('hidden');
+      document.getElementById('ownerPinGateBox').classList.remove('hidden');
+      document.getElementById('ownerUnlockedPanel').classList.add('hidden');
+      const modal = document.getElementById('ownerAdminModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeOwnerAdminModal = function () {
+      const modal = document.getElementById('ownerAdminModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.verifyOwnerPin = function (e) {
+      e.preventDefault();
+      const entered = document.getElementById('ownerPinVerifyInput').value.trim();
+      const reg = loadRegistry();
+      if (entered !== reg.ownerPassword) {
+        document.getElementById('ownerPinVerifyError').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('ownerPinGateBox').classList.add('hidden');
+      document.getElementById('ownerUnlockedPanel').classList.remove('hidden');
+      renderOwnerProfilesTable();
+    };
+
+    window.updateOwnerMasterPin = function (e) {
+      e.preventDefault();
+      const newPass = document.getElementById('newOwnerMasterPinInput').value.trim();
+      if (newPass.length < 4) return;
+      const reg = loadRegistry();
+      reg.ownerPassword = newPass;
+      saveRegistry(reg);
+      document.getElementById('newOwnerMasterPinInput').value = '';
+      showToast('🛡️', 'Owner Password updated!');
+    };
+
+    function renderOwnerProfilesTable() {
+      const reg = loadRegistry();
+      const container = document.getElementById('ownerProfilesTable');
+      container.innerHTML = '';
+
+      if (reg.accounts.length === 0) {
+        container.innerHTML = `<p class="text-xs font-bold text-gray-400 italic">No local accounts created on this device yet.</p>`;
+        return;
+      }
+
+      reg.accounts.forEach(acct => {
+        let daysLogged = 0;
+        try {
+          const raw = localStorage.getItem(getAccountStorageKey(acct.id));
+          if (raw) {
+            const pData = JSON.parse(raw);
+            daysLogged = Object.keys(pData.records || {}).length;
+          }
+        } catch (e) {}
+
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center justify-between gap-2 bg-gray-50 border-2 border-gray-200 rounded-2xl p-3 text-xs';
+        row.innerHTML = `
+          <div>
+            <span class="font-black text-gray-800">${escapeHtml(acct.username)}</span>
+            <span class="text-gray-400 ml-2">Days logged: ${daysLogged}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="ownerExportProfileBackup('${acct.id}', '${escapeHtml(acct.username)}')" class="duo-btn duo-btn-blue px-2.5 py-1 text-[11px]">Export Backup</button>
+            <button onclick="ownerDeleteProfile('${acct.id}')" class="duo-btn duo-btn-red px-2.5 py-1 text-[11px]">Delete</button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    window.ownerExportProfileBackup = function (acctId, username) {
+      const raw = localStorage.getItem(getAccountStorageKey(acctId)) || '{}';
+      const blob = new Blob([raw], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Owner_Maintenance_Backup_${username}_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📤', `Exported maintenance backup for ${username}`);
+    };
+
+    window.ownerDeleteProfile = function (acctId) {
+      const reg = loadRegistry();
+      reg.accounts = reg.accounts.filter(a => a.id !== acctId);
+      saveRegistry(reg);
+      localStorage.removeItem(getAccountStorageKey(acctId));
+      renderOwnerProfilesTable();
+      showToast('🗑️', 'Account removed by Owner.');
+    };
+
+    // =========================================================================
+    // 7. CLOUD SYNC & FIRESTORE SECURITY RULES HELPER MODAL
+    // =========================================================================
+    window.openCloudSetupModal = function () {
+      const saved = localStorage.getItem(FIREBASE_CFG_KEY) || '';
+      document.getElementById('firebaseConfigTextarea').value = saved;
+      const modal = document.getElementById('cloudSetupModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeCloudSetupModal = function () {
+      const modal = document.getElementById('cloudSetupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    window.copyFirestoreRules = function () {
+      const code = document.getElementById('firestoreRulesCode').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = code;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋', '8-Line Firestore Privacy Rules copied!');
+      } catch (e) {}
+      document.body.removeChild(ta);
+    };
+
+    window.saveFirebaseConfigFromModal = function () {
+      const raw = document.getElementById('firebaseConfigTextarea').value.trim();
+      try {
+        // Allow pasting either pure JSON or JS object snippet
+        const normalized = raw
+          .replace(/^[^{]*/, '')
+          .replace(/;?\s*$/, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        const parsed = JSON.parse(normalized);
+        if (!parsed.apiKey || !parsed.projectId) {
+          throw new Error('Missing apiKey or projectId');
+        }
+        localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed, null, 2));
+        showToast('☁️', 'Firebase Config saved! Reloading to activate Cloud Sync...');
+        setTimeout(() => window.location.reload(), 900);
+      } catch (err) {
+        document.getElementById('cloudConfigStatusMsg').textContent =
+          '⚠️ Invalid Firebase config format. Paste the { apiKey: "...", projectId: "..." } object from Firebase Project Settings.';
+      }
+    };
+
+    window.clearSavedFirebaseConfig = function () {
+      localStorage.removeItem(FIREBASE_CFG_KEY);
+      showToast('🔌', 'Cloud config disconnected. Reloading...');
+      setTimeout(() => window.location.reload(), 700);
+    };
+
+    // =========================================================================
+    // 8. CALENDAR BUILDER, GAMIFICATION & SCHEDULE EDITOR
+    // =========================================================================
+    function createEmptyDayRecord(blocks) {
+      const blkMap = {};
+      (blocks || []).forEach(b => { blkMap[b.id] = 'pending'; });
+      return { blocks: blkMap, missReasons: {}, customTasks: [], restBonus: false, note: '' };
+    }
+
+    function getRecord(iso) {
+      const blocks = (activeData.config && activeData.config.blocks) || [];
+      if (!activeData.records[iso]) {
+        activeData.records[iso] = createEmptyDayRecord(blocks);
+      }
+      const rec = activeData.records[iso];
+      if (!rec.blocks) rec.blocks = {};
+      blocks.forEach(b => { if (!rec.blocks[b.id]) rec.blocks[b.id] = 'pending'; });
+      if (!rec.missReasons) rec.missReasons = {};
+      if (!rec.customTasks) rec.customTasks = [];
+      return rec;
+    }
+
+    function rebuildSprintCalendar() {
+      const cfg = activeData.config;
+      if (!cfg) { SPRINT_DAYS = []; return; }
+
+      const parts = (cfg.startDate || '2026-12-14').split('-').map(Number);
+      const start = new Date(parts[0], parts[1] - 1, parts[2]);
+      const targetActiveDays = Math.max(7, Math.min(90, Number(cfg.activeDaysCount) || 30));
+      const restDow = Number(cfg.restDayOfWeek);
+
+      const days = [];
+      let activeCounter = 0;
+      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const fullDayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const cursor = new Date(start);
+      let guard = 0;
+      while (activeCounter < targetActiveDays && guard < 150) {
+        guard++;
+        const yyyy = cursor.getFullYear();
+        const mm = String(cursor.getMonth() + 1).padStart(2, '0');
+        const dd = String(cursor.getDate()).padStart(2, '0');
+        const iso = `${yyyy}-${mm}-${dd}`;
+        const dow = cursor.getDay();
+        const isRestDay = restDow >= 0 && dow === restDow;
+        if (!isRestDay) activeCounter++;
+
+        days.push({
+          iso,
+          dayOfWeek: dow,
+          shortDay: dayNames[dow],
+          fullDay: fullDayNames[dow],
+          labelDate: `${monthNames[cursor.getMonth()]} ${cursor.getDate()}, ${yyyy}`,
+          shortDate: `${monthNames[cursor.getMonth()]} ${cursor.getDate()}`,
+          isRestDay,
+          activeDayNumber: isRestDay ? null : activeCounter,
+          weekNumber: Math.floor(days.length / 7) + 1
+        });
+        cursor.setDate(cursor.getDate() + 1);
+      }
+
+      SPRINT_DAYS = days;
+      if (!activeData.selectedDate || !SPRINT_DAYS.some(d => d.iso === activeData.selectedDate)) {
+        activeData.selectedDate = SPRINT_DAYS[0] ? SPRINT_DAYS[0].iso : null;
+      }
+    }
+
+    function getActiveBlocksForDay(dayObj) {
+      const cfg = activeData.config;
+      if (!cfg || !cfg.blocks) return [];
+      return cfg.blocks.filter(b => {
+        if (b.dayRule === 'mon_thu') return dayObj.dayOfWeek >= 1 && dayObj.dayOfWeek <= 4;
+        if (b.dayRule === 'fri_sat') return dayObj.dayOfWeek === 5 || dayObj.dayOfWeek === 6;
+        return true;
+      });
+    }
+
+    function resolveBlockTitle(block, dayObj) {
+      if (block.dayRule === 'mon_thu_vs_fri_sat') {
+        return (dayObj.dayOfWeek >= 1 && dayObj.dayOfWeek <= 4)
+          ? block.title
+          : (block.altTitle || block.title);
+      }
+      return block.title;
+    }
+
+    // Schedule Editor Modal Logic
+    let editorDraftBlocks = [];
+
+    window.openScheduleEditorModal = function () {
+      const cfg = activeData.config || createBlankUserConfig(activeSession ? activeSession.name : 'User');
+      document.getElementById('editSprintTitle').value = cfg.sprintTitle || '';
+      document.getElementById('editSprintStartDate').value = cfg.startDate || new Date().toISOString().slice(0, 10);
+      document.getElementById('editSprintActiveDays').value = cfg.activeDaysCount || 30;
+      document.getElementById('editRestDayOfWeek').value = String(cfg.restDayOfWeek ?? 0);
+      editorDraftBlocks = JSON.parse(JSON.stringify(cfg.blocks || []));
+      if (editorDraftBlocks.length === 0) {
+        editorDraftBlocks.push({
+          id: 'blk_' + Date.now(),
+          icon: '⚡',
+          time: '',
+          title: '',
+          altTitle: '',
+          subtitle: '',
+          mins: 60,
+          xp: 25,
+          dayRule: 'all_active',
+          targetGoal: ''
+        });
+      }
+      renderEditorBlockRows();
+      const modal = document.getElementById('scheduleEditorModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.closeScheduleEditorModal = function () {
+      const modal = document.getElementById('scheduleEditorModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+
+    function renderEditorBlockRows() {
+      const container = document.getElementById('editorBlocksContainer');
+      container.innerHTML = '';
+      editorDraftBlocks.forEach((blk, idx) => {
+        const row = document.createElement('div');
+        row.className = 'bg-gray-50 border-2 border-gray-200 rounded-2xl p-3 space-y-2.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-sky-700">Block #${idx + 1}</span>
+            <button type="button" onclick="removeEditorBlock(${idx})" class="duo-btn duo-btn-red px-2.5 py-1 text-[11px]">Remove</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div class="sm:col-span-2">
+              <label class="text-[10px] font-black text-gray-400 uppercase block">Icon</label>
+              <input type="text" value="${escapeHtml(blk.icon || '⚡')}" onchange="updateDraftField(${idx}, 'icon', this.value)" class="w-full bg-white border border-gray-300 rounded-xl px-2 py-1.5 text-xs font-bold text-center" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="text-[10px] font-black text-gray-400 uppercase block">Time Slot</label>
+              <input type="text" value="${escapeHtml(blk.time || '')}" placeholder="Enter time slot" onchange="updateDraftField(${idx}, 'time', this.value)" class="w-full bg-white border border-gray-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-6">
+              <label class="text-[10px] font-black text-gray-400 uppercase block">Task Title</label>
+              <input type="text" value="${escapeHtml(blk.title || '')}" placeholder="Enter task title" onchange="updateDraftField(${idx}, 'title', this.value)" class="w-full bg-white border border-gray-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <div class="sm:col-span-3">
+              <label class="text-[10px] font-black text-gray-400 uppercase block">Mins</label>
+              <input type="number" min="5" max="360" value="${Number(blk.mins) || 30}" onchange="updateDraftField(${idx}, 'mins', Number(this.value))" class="w-full bg-white border border-gray-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="text-[10px] font-black text-gray-400 uppercase block">XP</label>
+              <input type="number" min="5" max="200" value="${Number(blk.xp) || 25}" onchange="updateDraftField(${idx}, 'xp', Number(this.value))" class="w-full bg-white border border-gray-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+            <div class="sm:col-span-6">
+              <label class="text-[10px] font-black text-gray-400 uppercase block">End-of-Sprint Target Goal</label>
+              <input type="text" value="${escapeHtml(blk.targetGoal || '')}" placeholder="Enter end-of-month goal" onchange="updateDraftField(${idx}, 'targetGoal', this.value)" class="w-full bg-white border border-gray-300 rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    window.updateDraftField = function (idx, field, val) {
+      if (editorDraftBlocks[idx]) editorDraftBlocks[idx][field] = val;
+    };
+
+    window.addScheduleBlockRow = function () {
+      editorDraftBlocks.push({
+        id: 'blk_' + Date.now(),
+        icon: '📌',
+        time: '',
+        title: '',
+        altTitle: '',
+        subtitle: '',
+        mins: 45,
+        xp: 25,
+        dayRule: 'all_active',
+        targetGoal: ''
+      });
+      renderEditorBlockRows();
+    };
+
+    window.removeEditorBlock = function (idx) {
+      if (editorDraftBlocks.length <= 1) return;
+      editorDraftBlocks.splice(idx, 1);
+      renderEditorBlockRows();
+    };
+
+    window.saveScheduleEditorChanges = async function () {
+      const cleanedBlocks = editorDraftBlocks
+        .filter(b => (b.title || '').trim().length > 0)
+        .map(b => ({
+          ...b,
+          title: b.title.trim(),
+          time: (b.time || '').trim() || 'Daily Slot',
+          targetGoal: (b.targetGoal || '').trim() || 'Complete scheduled target'
+        }));
+
+      if (cleanedBlocks.length === 0) {
+        showToast('⚠️', 'Please enter at least one Task Title before saving.');
+        return;
+      }
+
+      activeData.config = {
+        sprintTitle: document.getElementById('editSprintTitle').value.trim() || 'My 30-Day Sprint',
+        startDate: document.getElementById('editSprintStartDate').value || new Date().toISOString().slice(0, 10),
+        activeDaysCount: Math.max(7, Math.min(90, Number(document.getElementById('editSprintActiveDays').value) || 30)),
+        restDayOfWeek: Number(document.getElementById('editRestDayOfWeek').value),
+        blocks: cleanedBlocks
+      };
+      rebuildSprintCalendar();
+      initReportSelectors();
+      await persistActiveData();
+      closeScheduleEditorModal();
+      renderAll();
+      showToast('✓', 'Schedule & Target Goals saved!');
+    };
+
+    // =========================================================================
+    // 9. DAILY TRACKING, XP & MISSED-TASK ACCOUNTABILITY
+    // =========================================================================
+    function getDayBaseMaxXP(dayObj) {
+      if (dayObj.isRestDay) return 0;
+      return getActiveBlocksForDay(dayObj).reduce((s, b) => s + (Number(b.xp) || 25), 0);
+    }
+
+    function calculateDayXP(dayObj) {
+      const rec = getRecord(dayObj.iso);
+      if (dayObj.isRestDay) return rec.restBonus ? 15 : 0;
+      let xp = 0;
+      getActiveBlocksForDay(dayObj).forEach(b => {
+        const st = rec.blocks[b.id];
+        if (st === 'done') xp += Number(b.xp) || 25;
+        else if (st === 'partial') xp += Math.round((Number(b.xp) || 25) * 0.5);
+      });
+      (rec.customTasks || []).forEach(t => { if (t.done) xp += 10; });
+      return xp;
+    }
+
+    function calculateDayCompletionPct(dayObj) {
+      if (dayObj.isRestDay) return null;
+      const blocks = getActiveBlocksForDay(dayObj);
+      if (blocks.length === 0) return 0;
+      const rec = getRecord(dayObj.iso);
+      let pts = 0;
+      blocks.forEach(b => {
+        const st = rec.blocks[b.id];
+        if (st === 'done') pts += 1;
+        else if (st === 'partial') pts += 0.5;
+      });
+      return Math.round((pts / blocks.length) * 100);
+    }
+
+    function computeOverallStats() {
+      let totalXP = 0;
+      let activeDaysLogged = 0;
+      let currentStreak = 0;
+
+      SPRINT_DAYS.forEach(day => {
+        totalXP += calculateDayXP(day);
+        if (day.isRestDay) return;
+        const rec = getRecord(day.iso);
+        const statuses = getActiveBlocksForDay(day).map(b => rec.blocks[b.id] || 'pending');
+        if (!statuses.every(s => s === 'pending')) activeDaysLogged++;
+      });
+
+      let startedCounting = false;
+      for (let i = SPRINT_DAYS.length - 1; i >= 0; i--) {
+        const day = SPRINT_DAYS[i];
+        if (day.isRestDay) continue;
+        const rec = getRecord(day.iso);
+        const statuses = getActiveBlocksForDay(day).map(b => rec.blocks[b.id] || 'pending');
+        if (statuses.every(s => s === 'pending') && !startedCounting) continue;
+        startedCounting = true;
+        if (statuses.some(s => s === 'done' || s === 'partial')) currentStreak++;
+        else break;
+      }
+
+      const level = Math.floor(totalXP / 300) + 1;
+      const xpInLevel = totalXP % 300;
+      const titles = ['CADET', 'CIRCUIT APPRENTICE', 'BOT BUILDER', 'POWER SPECIALIST', 'GRID ARCHITECT', 'SPRINT CHAMPION', 'PLACEMENT MASTER'];
+      return {
+        totalXP,
+        activeDaysLogged,
+        currentStreak,
+        level,
+        xpInLevel,
+        levelTitle: `LVL ${level} ${titles[Math.min(level - 1, titles.length - 1)]}`
+      };
+    }
+
+    function renderHeader() {
+      const cfg = activeData.config;
+      if (!cfg || SPRINT_DAYS.length === 0) return;
+
+      document.getElementById('headerSprintTitle').textContent = cfg.sprintTitle || '30-Day Sprint Quest';
+      document.getElementById('headerSprintSubtitle').textContent =
+        `${SPRINT_DAYS[0].shortDate} – ${SPRINT_DAYS[SPRINT_DAYS.length - 1].labelDate} (${cfg.activeDaysCount} Active Days)`;
+
+      const stats = computeOverallStats();
+      document.getElementById('headerStreak').textContent = stats.currentStreak;
+      document.getElementById('headerXP').textContent = `${stats.totalXP} XP`;
+      document.getElementById('headerLevel').textContent = stats.levelTitle;
+      document.getElementById('levelProgressLabel').textContent = `Level ${stats.level} Progress: ${stats.xpInLevel} / 300 XP`;
+      document.getElementById('overallDaysDoneLabel').textContent = `${stats.activeDaysLogged} / ${cfg.activeDaysCount} Active Days Logged`;
+      document.getElementById('levelProgressBar').style.width = `${Math.min(100, Math.round((stats.xpInLevel / 300) * 100))}%`;
+    }
+
+    function renderDaySelector() {
+      const cfg = activeData.config;
+      if (!cfg) return;
+      document.getElementById('sprintPathHeading').textContent = `${cfg.activeDaysCount}-Day Sprint Path`;
+      const container = document.getElementById('sprintPathContainer');
+      const jumpSelect = document.getElementById('dayJumpSelect');
+      container.innerHTML = '';
+      jumpSelect.innerHTML = '';
+
+      SPRINT_DAYS.forEach(day => {
+        const isSelected = day.iso === activeData.selectedDate;
+        const pct = calculateDayCompletionPct(day);
+        const rec = getRecord(day.iso);
+        const blocks = getActiveBlocksForDay(day);
+        const allPending = !day.isRestDay && blocks.every(b => (rec.blocks[b.id] || 'pending') === 'pending');
+
+        const opt = document.createElement('option');
+        opt.value = day.iso;
+        opt.textContent = day.isRestDay ? `❄️ Rest — ${day.shortDate}` : `Day ${day.activeDayNumber} — ${day.shortDay}, ${day.shortDate}`;
+        if (isSelected) opt.selected = true;
+        jumpSelect.appendChild(opt);
+
+        const btn = document.createElement('button');
+        btn.onclick = () => selectDate(day.iso);
+        let style = 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50';
+        let icon = day.isRestDay ? '❄️' : `${day.activeDayNumber}`;
+
+        if (day.isRestDay) style = 'bg-cyan-50 border-cyan-200 text-cyan-700';
+        else if (!allPending) {
+          if (pct === 100) { style = 'bg-[#58cc02] border-[#46a302] text-white'; icon = '★'; }
+          else if (pct > 0) style = 'bg-[#ffc800] border-[#e5a500] text-amber-950';
+          else style = 'bg-rose-100 border-rose-300 text-rose-700';
+        }
+
+        btn.className = `shrink-0 w-14 h-16 rounded-2xl border-2 border-b-4 flex flex-col items-center justify-center transition-all ${style} ${isSelected ? 'ring-4 ring-[#1cb0f6]/40 scale-105' : ''}`;
+        btn.innerHTML = `
+          <span class="text-[10px] font-extrabold uppercase opacity-80">${day.shortDay}</span>
+          <span class="text-sm font-black leading-tight">${icon}</span>
+          <span class="text-[9px] font-bold opacity-80">${day.shortDate.replace(' ', '')}</span>
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderActiveDay() {
+      if (SPRINT_DAYS.length === 0) return;
+      const cfg = activeData.config;
+      const day = SPRINT_DAYS.find(d => d.iso === activeData.selectedDate) || SPRINT_DAYS[0];
+      const rec = getRecord(day.iso);
+
+      document.getElementById('selectedDateHeading').textContent = `${day.fullDay}, ${day.labelDate}`;
+      const badge = document.getElementById('selectedDayBadge');
+      const restCard = document.getElementById('restDayCard');
+      const blocksList = document.getElementById('blocksListContainer');
+      const markAllBtn = document.getElementById('markAllDoneBtn');
+
+      if (day.isRestDay) {
+        badge.textContent = `${day.shortDay.toUpperCase()} REST`;
+        badge.className = 'bg-cyan-500 text-white text-xs font-black px-2.5 py-1 rounded-xl';
+        document.getElementById('selectedDaySubtext').textContent = 'Protected Rest Day • Streak Freeze Active ❄️';
+        restCard.classList.remove('hidden');
+        blocksList.classList.add('hidden');
+        markAllBtn.classList.add('hidden');
+        document.getElementById('restDayBonusCheckbox').checked = !!rec.restBonus;
+      } else {
+        const blocks = getActiveBlocksForDay(day);
+        badge.textContent = `DAY ${day.activeDayNumber} OF ${cfg.activeDaysCount}`;
+        badge.className = 'bg-[#1cb0f6] text-white text-xs font-black px-2.5 py-1 rounded-xl';
+        document.getElementById('selectedDaySubtext').textContent = `Week ${day.weekNumber} • ${blocks.length} Scheduled Blocks`;
+        restCard.classList.add('hidden');
+        blocksList.classList.remove('hidden');
+        markAllBtn.classList.remove('hidden');
+
+        blocksList.innerHTML = '';
+        blocks.forEach(block => {
+          const status = rec.blocks[block.id] || 'pending';
+          const title = resolveBlockTitle(block, day);
+          const missInfo = rec.missReasons ? rec.missReasons[block.id] : null;
+
+          let cardBorder = 'border-gray-200';
+          if (status === 'done') cardBorder = 'border-[#58cc02] bg-emerald-50/30';
+          else if (status === 'partial') cardBorder = 'border-[#ffc800] bg-amber-50/30';
+          else if (status === 'missed') cardBorder = 'border-[#ff4b4b] bg-rose-50/30';
+
+          let missBannerHtml = '';
+          if (status === 'missed' && missInfo) {
+            missBannerHtml = `
+              <div class="mt-3 pt-2.5 border-t border-rose-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="space-y-0.5">
+                  <p class="font-black text-rose-700">
+                    🛑 Missed Reason: <span class="bg-rose-100 px-2 py-0.5 rounded-md">${escapeHtml(missInfo.tag)}</span>
+                    ${missInfo.detail ? `<span class="font-bold text-rose-800 ml-1">— "${escapeHtml(missInfo.detail)}"</span>` : ''}
+                  </p>
+                  ${missInfo.fix ? `<p class="font-bold text-emerald-700">🛠️ Fix Tomorrow: ${escapeHtml(missInfo.fix)}</p>` : ''}
+                </div>
+                <button onclick="openMissedModal('${block.id}')" class="text-[11px] font-black text-rose-600 underline">Edit Reason</button>
+              </div>
+            `;
+          }
+
+          const card = document.createElement('div');
+          card.className = `duo-card p-4 ${cardBorder}`;
+          card.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gray-100 flex items-center justify-center text-xl shrink-0">${escapeHtml(block.icon || '⚡')}</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-black text-[#1cb0f6] bg-sky-50 px-2 py-0.5 rounded-lg">${escapeHtml(block.time)}</span>
+                    <span class="text-[11px] font-black text-amber-600 bg-amber-50 px-2 py-0.5 rounded-lg">+${block.xp} XP</span>
+                  </div>
+                  <h3 class="font-black text-gray-800 text-sm sm:text-base mt-1">${escapeHtml(title)}</h3>
+                  <p class="text-xs font-bold text-gray-500">${escapeHtml(block.subtitle || '')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 self-end sm:self-center">
+                <button onclick="setBlockStatus('${block.id}', 'done')" class="duo-btn px-3 py-1.5 text-xs ${status === 'done' ? 'duo-btn-green ring-2 ring-emerald-300' : 'duo-btn-ghost text-emerald-700'}">✓ Done</button>
+                <button onclick="setBlockStatus('${block.id}', 'partial')" class="duo-btn px-3 py-1.5 text-xs ${status === 'partial' ? 'duo-btn-amber ring-2 ring-amber-300' : 'duo-btn-ghost text-amber-700'}">◐ Partial</button>
+                <button onclick="setBlockStatus('${block.id}', 'missed')" class="duo-btn px-3 py-1.5 text-xs ${status === 'missed' ? 'duo-btn-red ring-2 ring-rose-300' : 'duo-btn-ghost text-rose-600'}">✕ Missed</button>
+              </div>
+            </div>
+            ${missBannerHtml}
+          `;
+          blocksList.appendChild(card);
+        });
+      }
+
+      renderCustomTasks(rec);
+      document.getElementById('dayNotesInput').value = rec.note || '';
+
+      const dayXP = calculateDayXP(day);
+      const dayMaxXP = getDayBaseMaxXP(day);
+      const dayPct = calculateDayCompletionPct(day);
+      document.getElementById('cardDayXP').textContent = dayXP;
+      document.getElementById('cardDayMaxXP').textContent = day.isRestDay ? 'bonus XP' : `of ${dayMaxXP} base XP`;
+      document.getElementById('bannerDayXP').textContent = day.isRestDay ? `${dayXP} XP (Rest)` : `${dayXP} / ${dayMaxXP} XP`;
+
+      const statusPill = document.getElementById('dayStatusPill');
+      if (day.isRestDay) {
+        document.getElementById('cardDayPct').textContent = '❄️';
+        document.getElementById('cardBlocksCount').textContent = 'Rest Freeze';
+        statusPill.textContent = 'REST DAY';
+        statusPill.className = 'text-xs font-black px-2.5 py-1 rounded-xl bg-cyan-100 text-cyan-700';
+      } else {
+        const blocks = getActiveBlocksForDay(day);
+        const doneCount = blocks.filter(b => rec.blocks[b.id] === 'done').length;
+        document.getElementById('cardDayPct').textContent = `${dayPct}%`;
+        document.getElementById('cardBlocksCount').textContent = `${doneCount}/${blocks.length} done`;
+        if (dayPct === 100) {
+          statusPill.textContent = 'PERFECT DAY ★';
+          statusPill.className = 'text-xs font-black px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-700';
+        } else if (dayPct > 0) {
+          statusPill.textContent = 'IN PROGRESS';
+          statusPill.className = 'text-xs font-black px-2.5 py-1 rounded-xl bg-amber-100 text-amber-700';
+        } else {
+          statusPill.textContent = 'UNLOGGED';
+          statusPill.className = 'text-xs font-black px-2.5 py-1 rounded-xl bg-gray-100 text-gray-500';
+        }
+      }
+    }
+
+    function renderCustomTasks(rec) {
+      const container = document.getElementById('customTasksContainer');
+      const tasks = rec.customTasks || [];
+      if (tasks.length === 0) {
+        container.innerHTML = `<p class="text-xs font-bold text-gray-400 italic">No extra tasks added for today yet.</p>`;
+        return;
+      }
+      container.innerHTML = '';
+      tasks.forEach(task => {
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 p-2.5 rounded-xl border-2 ${task.done ? 'bg-emerald-50 border-emerald-200' : 'bg-gray-50 border-gray-200'}`;
+        row.innerHTML = `
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleCustomTask('${task.id}')" class="w-4 h-4 accent-[#58cc02]" />
+            <span class="text-xs font-extrabold ${task.done ? 'line-through text-gray-400' : 'text-gray-700'}">${escapeHtml(task.text)}</span>
+            <span class="text-[10px] font-black text-amber-600 bg-amber-100 px-1.5 py-0.5 rounded-md">+10 XP</span>
+          </label>
+          <button onclick="deleteCustomTask('${task.id}')" class="text-xs font-black text-gray-400 hover:text-rose-500 px-2">✕</button>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    window.selectDate = function (iso) {
+      activeData.selectedDate = iso;
+      persistActiveData();
+      renderAll();
+    };
+
+    window.stepDay = function (delta) {
+      const idx = SPRINT_DAYS.findIndex(d => d.iso === activeData.selectedDate);
+      const nextIdx = Math.max(0, Math.min(SPRINT_DAYS.length - 1, idx + delta));
+      selectDate(SPRINT_DAYS[nextIdx].iso);
+    };
+
+    let pendingMissedBlockId = null;
+    let selectedMissTag = '';
+
+    window.setBlockStatus = function (blockId, newStatus) {
+      const rec = getRecord(activeData.selectedDate);
+      const currentStatus = rec.blocks[blockId] || 'pending';
+      if (newStatus === 'missed' && currentStatus !== 'missed') {
+        openMissedModal(blockId);
+        return;
+      }
+      rec.blocks[blockId] = currentStatus === newStatus ? 'pending' : newStatus;
+      if (rec.blocks[blockId] !== 'missed' && rec.missReasons) delete rec.missReasons[blockId];
+      persistActiveData();
+      renderAll();
+    };
+
+    window.openMissedModal = function (blockId) {
+      pendingMissedBlockId = blockId;
+      const day = SPRINT_DAYS.find(d => d.iso === activeData.selectedDate) || SPRINT_DAYS[0];
+      const block = (activeData.config.blocks || []).find(b => b.id === blockId);
+      if (!block) return;
+      const rec = getRecord(activeData.selectedDate);
+      const existing = (rec.missReasons && rec.missReasons[blockId]) || {};
+
+      document.getElementById('missedModalTaskLabel').textContent = `Block: ${resolveBlockTitle(block, day)}`;
+      document.getElementById('missReasonDetailInput').value = existing.detail || '';
+      document.getElementById('missFixTomorrowInput').value = existing.fix || '';
+      document.getElementById('missedModalError').classList.add('hidden');
+      selectedMissTag = existing.tag || '';
+      updateMissTagButtons();
+
+      const modal = document.getElementById('missedModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    window.selectMissTag = function (tag) {
+      selectedMissTag = selectedMissTag === tag ? '' : tag;
+      updateMissTagButtons();
+    };
+
+    function updateMissTagButtons() {
+      document.querySelectorAll('.miss-tag-btn').forEach(btn => {
+        const clean = btn.textContent.replace(/^[^\w]+/, '').trim();
+        btn.className = (selectedMissTag && clean === selectedMissTag)
+          ? 'miss-tag-btn duo-btn duo-btn-red px-2.5 py-1.5 text-xs'
+          : 'miss-tag-btn duo-btn duo-btn-ghost px-2.5 py-1.5 text-xs';
+      });
+    }
+
+    window.closeMissedModal = function (cancelled) {
+      const modal = document.getElementById('missedModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (cancelled) pendingMissedBlockId = null;
+    };
+
+    window.saveMissedAccountability = function () {
+      if (!pendingMissedBlockId) return;
+      const detail = document.getElementById('missReasonDetailInput').value.trim();
+      const fix = document.getElementById('missFixTomorrowInput').value.trim();
+      if (!selectedMissTag && !detail) {
+        document.getElementById('missedModalError').classList.remove('hidden');
+        return;
+      }
+      const rec = getRecord(activeData.selectedDate);
+      rec.blocks[pendingMissedBlockId] = 'missed';
+      if (!rec.missReasons) rec.missReasons = {};
+      rec.missReasons[pendingMissedBlockId] = { tag: selectedMissTag || 'Custom Reason', detail, fix };
+      persistActiveData();
+      closeMissedModal(false);
+      pendingMissedBlockId = null;
+      renderAll();
+      showToast('🛑', 'Missed reason & tomorrow’s fix logged!');
+    };
+
+    window.markAllBlocksDone = function () {
+      const day = SPRINT_DAYS.find(d => d.iso === activeData.selectedDate) || SPRINT_DAYS[0];
+      const rec = getRecord(day.iso);
+      getActiveBlocksForDay(day).forEach(b => {
+        rec.blocks[b.id] = 'done';
+        if (rec.missReasons) delete rec.missReasons[b.id];
+      });
+      persistActiveData();
+      renderAll();
+      showToast('🔥', 'Perfect Day! All blocks completed!');
+    };
+
+    window.toggleRestDayBonus = function () {
+      const rec = getRecord(activeData.selectedDate);
+      rec.restBonus = document.getElementById('restDayBonusCheckbox').checked;
+      persistActiveData();
+      renderAll();
+    };
+
+    window.addCustomTask = function (e) {
+      e.preventDefault();
+      const input = document.getElementById('customTaskInput');
+      const text = input.value.trim();
+      if (!text) return;
+      const rec = getRecord(activeData.selectedDate);
+      rec.customTasks.push({ id: 'ct_' + Date.now(), text, done: false });
+      input.value = '';
+      persistActiveData();
+      renderAll();
+    };
+
+    window.toggleCustomTask = function (taskId) {
+      const rec = getRecord(activeData.selectedDate);
+      const t = (rec.customTasks || []).find(x => x.id === taskId);
+      if (t) { t.done = !t.done; persistActiveData(); renderAll(); }
+    };
+
+    window.deleteCustomTask = function (taskId) {
+      const rec = getRecord(activeData.selectedDate);
+      rec.customTasks = (rec.customTasks || []).filter(x => x.id !== taskId);
+      persistActiveData();
+      renderAll();
+    };
+
+    let noteTimer = null;
+    window.saveDayNote = function (val) {
+      const rec = getRecord(activeData.selectedDate);
+      rec.note = val;
+      const ind = document.getElementById('noteSavedIndicator');
+      ind.style.opacity = '1';
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(() => { ind.style.opacity = '0'; persistActiveData(); }, 500);
+    };
+
+    window.switchView = function (viewName) {
+      const daily = document.getElementById('dailyView');
+      const report = document.getElementById('reportView');
+      const tDaily = document.getElementById('tabDailyBtn');
+      const tReport = document.getElementById('tabReportBtn');
+      if (viewName === 'report') {
+        daily.classList.add('hidden');
+        report.classList.remove('hidden');
+        tReport.className = 'duo-btn duo-btn-green px-4 py-2 text-sm flex items-center gap-2';
+        tDaily.className = 'duo-btn duo-btn-ghost px-4 py-2 text-sm flex items-center gap-2';
+        renderReport();
+      } else {
+        report.classList.add('hidden');
+        daily.classList.remove('hidden');
+        tDaily.className = 'duo-btn duo-btn-green px-4 py-2 text-sm flex items-center gap-2';
+        tReport.className = 'duo-btn duo-btn-ghost px-4 py-2 text-sm flex items-center gap-2';
+      }
+    };
+
+    // =========================================================================
+    // 10. SPREADSHEET & "WHAT YOU NEED TO BE VS. WHERE YOU ARE NOW" REPORT
+    // =========================================================================
+    function initReportSelectors() {
+      const startSel = document.getElementById('reportStartSelect');
+      const endSel = document.getElementById('reportEndSelect');
+      const presetWrap = document.getElementById('reportPresetButtons');
+      startSel.innerHTML = '';
+      endSel.innerHTML = '';
+      presetWrap.innerHTML = '';
+      if (SPRINT_DAYS.length === 0) return;
+
+      SPRINT_DAYS.forEach((day, idx) => {
+        const label = day.isRestDay ? `Rest — ${day.shortDate}` : `Day ${day.activeDayNumber} (${day.shortDate})`;
+        const o1 = document.createElement('option');
+        o1.value = day.iso; o1.textContent = label;
+        if (idx === 0) o1.selected = true;
+        startSel.appendChild(o1);
+
+        const o2 = document.createElement('option');
+        o2.value = day.iso; o2.textContent = label;
+        if (idx === SPRINT_DAYS.length - 1) o2.selected = true;
+        endSel.appendChild(o2);
+      });
+
+      const fullBtn = document.createElement('button');
+      fullBtn.className = 'duo-btn duo-btn-blue px-3 py-1.5 text-xs';
+      fullBtn.textContent = 'Full 30-Day Sprint';
+      fullBtn.onclick = () => {
+        startSel.value = SPRINT_DAYS[0].iso;
+        endSel.value = SPRINT_DAYS[SPRINT_DAYS.length - 1].iso;
+        renderReport();
+      };
+      presetWrap.appendChild(fullBtn);
+
+      for (let w = 0; w < Math.ceil(SPRINT_DAYS.length / 7); w++) {
+        const sIdx = w * 7;
+        const eIdx = Math.min(SPRINT_DAYS.length - 1, sIdx + 6);
+        const btn = document.createElement('button');
+        btn.className = 'duo-btn duo-btn-ghost px-3 py-1.5 text-xs';
+        btn.textContent = `Week ${w + 1}`;
+        btn.onclick = () => {
+          startSel.value = SPRINT_DAYS[sIdx].iso;
+          endSel.value = SPRINT_DAYS[eIdx].iso;
+          renderReport();
+        };
+        presetWrap.appendChild(btn);
+      }
+    }
+
+    function statusBadgeHtml(status) {
+      if (status === 'done') return `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-black">✓ Done</span>`;
+      if (status === 'partial') return `<span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-700 text-[11px] font-black">◐ Partial</span>`;
+      if (status === 'missed') return `<span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-700 text-[11px] font-black">✕ Missed</span>`;
+      return `<span class="px-2 py-0.5 rounded-lg bg-gray-100 text-gray-400 text-[11px] font-bold">— Pending</span>`;
+    }
+
+    window.renderReport = function () {
+      const cfg = activeData.config;
+      if (!cfg) return;
+      const allBlocks = cfg.blocks || [];
+      const fromIso = document.getElementById('reportStartSelect').value;
+      const toIso = document.getElementById('reportEndSelect').value;
+      const from = fromIso <= toIso ? fromIso : toIso;
+      const to = fromIso <= toIso ? toIso : fromIso;
+      const days = SPRINT_DAYS.filter(d => d.iso >= from && d.iso <= to);
+
+      document.getElementById('reportTableHeadRow').innerHTML = `
+        <th class="py-3 px-3 whitespace-nowrap">Day & Date</th>
+        ${allBlocks.map(b => `<th class="py-3 px-3 whitespace-nowrap">${escapeHtml(b.icon || '')} ${escapeHtml(b.title)}</th>`).join('')}
+        <th class="py-3 px-3 whitespace-nowrap">Score / XP</th>
+        <th class="py-3 px-3 min-w-[200px]">Notes & Missed Reflections</th>
+      `;
+
+      const tbody = document.getElementById('reportTableBody');
+      tbody.innerHTML = '';
+
+      let rangeXP = 0, maxXP = 0, activeCount = 0, earnedPts = 0, maxPts = 0;
+      const blockStats = {};
+      allBlocks.forEach(b => {
+        blockStats[b.id] = {
+          icon: b.icon || '⚡',
+          name: b.title,
+          targetGoal: b.targetGoal || 'Complete scheduled hours',
+          score: 0, count: 0, missed: 0, actualMins: 0, targetMins: 0
+        };
+      });
+
+      const missTagCounts = {};
+      const fixes = [];
+
+      days.forEach(day => {
+        const rec = getRecord(day.iso);
+        const dayXP = calculateDayXP(day);
+        rangeXP += dayXP;
+
+        const tr = document.createElement('tr');
+        tr.onclick = () => { selectDate(day.iso); switchView('daily'); };
+
+        if (day.isRestDay) {
+          tr.className = 'bg-cyan-50/50 hover:bg-cyan-100/60 cursor-pointer';
+          tr.innerHTML = `
+            <td class="py-2.5 px-3 font-black text-cyan-800">❄️ Rest (${day.shortDate})</td>
+            <td colspan="${allBlocks.length}" class="py-2.5 px-3 text-center text-cyan-700 font-extrabold text-[11px]">Rest Freeze Day</td>
+            <td class="py-2.5 px-3 font-black text-cyan-700">${dayXP} XP</td>
+            <td class="py-2.5 px-3 text-gray-600">${escapeHtml(rec.note || 'Recovery day')}</td>
+          `;
+          tbody.appendChild(tr);
+          return;
+        }
+
+        activeCount++;
+        maxXP += getDayBaseMaxXP(day);
+        const pct = calculateDayCompletionPct(day);
+        const activeIds = new Set(getActiveBlocksForDay(day).map(b => b.id));
+
+        allBlocks.forEach(b => {
+          if (!activeIds.has(b.id)) return;
+          const st = rec.blocks[b.id] || 'pending';
+          maxPts += 1;
+          blockStats[b.id].count += 1;
+          blockStats[b.id].targetMins += Number(b.mins) || 30;
+          if (st === 'done') {
+            earnedPts += 1; blockStats[b.id].score += 1; blockStats[b.id].actualMins += Number(b.mins) || 30;
+          } else if (st === 'partial') {
+            earnedPts += 0.5; blockStats[b.id].score += 0.5; blockStats[b.id].actualMins += Math.round((Number(b.mins) || 30) * 0.5);
+          } else if (st === 'missed') {
+            blockStats[b.id].missed += 1;
+            const mInfo = rec.missReasons && rec.missReasons[b.id];
+            const tag = (mInfo && mInfo.tag) ? mInfo.tag : 'Unexplained Miss';
+            missTagCounts[tag] = (missTagCounts[tag] || 0) + 1;
+            if (mInfo && mInfo.fix) fixes.push(`Day ${day.activeDayNumber}: ${mInfo.fix}`);
+          }
+        });
+
+        const missNotes = rec.missReasons
+          ? Object.entries(rec.missReasons)
+              .filter(([id]) => rec.blocks[id] === 'missed')
+              .map(([id, info]) => `❌ ${info.tag}${info.detail ? ` (${info.detail})` : ''}`)
+          : [];
+        const combined = [rec.note, ...missNotes].filter(Boolean).join(' | ') || '—';
+
+        tr.className = 'hover:bg-sky-50/60 cursor-pointer';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 whitespace-nowrap"><span class="font-black text-gray-800">Day ${day.activeDayNumber}</span> <span class="text-gray-400">${day.shortDate}</span></td>
+          ${allBlocks.map(b => `<td class="py-2.5 px-3 whitespace-nowrap">${activeIds.has(b.id) ? statusBadgeHtml(rec.blocks[b.id] || 'pending') : 'N/A'}</td>`).join('')}
+          <td class="py-2.5 px-3 whitespace-nowrap font-black text-gray-800">${pct}% <span class="text-amber-600">(${dayXP} XP)</span></td>
+          <td class="py-2.5 px-3 text-gray-600">${escapeHtml(combined)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const overallPct = maxPts > 0 ? Math.round((earnedPts / maxPts) * 100) : 0;
+      document.getElementById('repCompletionPct').textContent = `${overallPct}%`;
+      document.getElementById('repActiveDaysCount').textContent = `across ${activeCount} active days`;
+      document.getElementById('repTotalXP').textContent = `${rangeXP} XP`;
+      document.getElementById('repMaxXP').textContent = `/ ${maxXP} max`;
+
+      const entries = Object.values(blockStats).filter(e => e.count > 0);
+      if (entries.length > 0 && earnedPts > 0) {
+        const best = [...entries].sort((a, b) => (b.score / b.count) - (a.score / a.count))[0];
+        const weak = [...entries].sort((a, b) => (a.score / a.count) - (b.score / b.count))[0];
+        document.getElementById('repStrongestBlock').textContent = best.name;
+        document.getElementById('repStrongestPct').textContent = `${Math.round((best.score / best.count) * 100)}% completion`;
+        document.getElementById('repWeakestBlock').textContent = weak.name;
+        document.getElementById('repWeakestPct').textContent = `${Math.round((weak.score / weak.count) * 100)}% (${weak.missed} missed)`;
+      } else {
+        document.getElementById('repStrongestBlock').textContent = 'No Data Yet';
+        document.getElementById('repWeakestBlock').textContent = 'No Data Yet';
+      }
+
+      // Render Target vs. Reality Card
+      const verdict = document.getElementById('gapOverallVerdict');
+      verdict.textContent = overallPct >= 85
+        ? `READINESS: ${overallPct}% — TARGET MASTERED 🏆`
+        : overallPct >= 60
+        ? `READINESS: ${overallPct}% — ON TRACK, CLOSE SMALL GAPS ⚡`
+        : `READINESS: ${overallPct}% — ACTION REQUIRED 🚨`;
+
+      document.getElementById('targetVsRealityGrid').innerHTML = entries.map(item => {
+        const pct = item.targetMins > 0 ? Math.round((item.actualMins / item.targetMins) * 100) : 0;
+        const barColor = pct >= 80 ? 'bg-[#58cc02]' : pct >= 50 ? 'bg-[#ffc800]' : 'bg-[#ff4b4b]';
+        return `
+          <div class="bg-white border-2 border-gray-200 rounded-2xl p-3.5 space-y-2 shadow-sm">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-black text-gray-800 text-xs">${escapeHtml(item.icon)} ${escapeHtml(item.name)}</span>
+              <span class="text-[11px] font-black px-2 py-0.5 rounded-lg bg-gray-100">${pct}%</span>
+            </div>
+            <div class="text-[11px] space-y-1 bg-gray-50 p-2.5 rounded-xl">
+              <p class="font-extrabold text-gray-500"><span class="text-purple-700">NEED TO BE:</span> ${escapeHtml(item.targetGoal)}</p>
+              <p class="font-extrabold text-gray-800"><span class="text-sky-600">WHERE NOW:</span> ${(item.actualMins / 60).toFixed(1)} / ${(item.targetMins / 60).toFixed(1)} hrs logged</p>
+            </div>
+            <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+              <div class="h-full ${barColor} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sortedReasons = Object.entries(missTagCounts).sort((a, b) => b[1] - a[1]);
+      document.getElementById('missReasonsBreakdown').innerHTML = sortedReasons.length === 0
+        ? `<p class="italic text-emerald-700">🎉 Zero missed tasks in this date range!</p>`
+        : sortedReasons.map(([tag, cnt]) => `<div class="flex justify-between bg-white border border-rose-200 px-3 py-1.5 rounded-xl"><span>🛑 ${escapeHtml(tag)}</span><span class="font-black text-rose-700">${cnt}x</span></div>`).join('');
+
+      const actionItems = sortedReasons.length > 0
+        ? [`Top blocker is "${sortedReasons[0][0]}" (${sortedReasons[0][1]}x) — set a 5-min pre-block alarm and keep a 20-min Partial fallback instead of skipping.`, ...fixes.slice(-2)]
+        : ['Maintain your current daily rhythm through Day 30 and export your CSV report on the final day.'];
+      document.getElementById('correctiveActionsList').innerHTML = actionItems.map(a => `<li>${escapeHtml(a)}</li>`).join('');
+    };
+
+    window.downloadCSV = function () {
+      const cfg = activeData.config;
+      if (!cfg) return;
+      const allBlocks = cfg.blocks || [];
+      const from = document.getElementById('reportStartSelect').value;
+      const to = document.getElementById('reportEndSelect').value;
+      const days = SPRINT_DAYS.filter(d => d.iso >= (from <= to ? from : to) && d.iso <= (from <= to ? to : from));
+
+      const headers = ['Sprint Day', 'Date', 'Day', ...allBlocks.map(b => b.title), 'Completion %', 'XP', 'Notes & Miss Reasons'];
+      const rows = [headers.map(h => `"${h}"`).join(',')];
+
+      days.forEach(day => {
+        const rec = getRecord(day.iso);
+        const xp = calculateDayXP(day);
+        if (day.isRestDay) {
+          rows.push(['Rest', day.iso, day.fullDay, ...allBlocks.map(() => 'REST'), 'N/A', xp, `"${rec.note || 'Rest Freeze'}"`].join(','));
+          return;
+        }
+        const pct = calculateDayCompletionPct(day);
+        rows.push([
+          `Day ${day.activeDayNumber}`, day.iso, day.fullDay,
+          ...allBlocks.map(b => (rec.blocks[b.id] || 'pending').toUpperCase()),
+          `${pct}%`, xp, `"${(rec.note || '').replace(/"/g, '""')}"`
+        ].join(','));
+      });
+
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sprint_Quest_Report_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('⬇️', 'Spreadsheet CSV downloaded!');
+    };
+
+    // Backup / Restore / Reset
+    window.exportJsonBackup = function () {
+      const blob = new Blob([JSON.stringify(activeData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Sprint_Quest_Backup_${activeSession?.name || 'User'}_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('📤', 'Private JSON backup exported!');
+    };
+
+    window.importJsonBackup = function (event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.config && parsed.records) {
+            activeData = parsed;
+            rebuildSprintCalendar();
+            initReportSelectors();
+            await persistActiveData();
+            renderAll();
+            showToast('📥', 'Progress restored!');
+          }
+        } catch (err) {}
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    window.confirmResetModal = function () {
+      document.getElementById('resetModal').classList.remove('hidden');
+      document.getElementById('resetModal').classList.add('flex');
+    };
+
+    window.closeResetModal = function () {
+      document.getElementById('resetModal').classList.add('hidden');
+      document.getElementById('resetModal').classList.remove('flex');
+    };
+
+    window.executeReset = async function () {
+      activeData.records = {};
+      if (SPRINT_DAYS.length > 0) activeData.selectedDate = SPRINT_DAYS[0].iso;
+      await persistActiveData();
+      closeResetModal();
+      renderAll();
+      showToast('🗑️', 'Daily logs reset to Day 1.');
+    };
+
+    // Helpers
+    let toastTimer = null;
+    function showToast(icon, msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-2');
+      box.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-2');
+        box.classList.remove('opacity-100', 'translate-y-0');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function renderAll() {
+      if (!activeData.config) return;
+      renderHeader();
+      renderDaySelector();
+      renderActiveDay();
+      if (!document.getElementById('reportView').classList.contains('hidden')) {
+        renderReport();
+      }
+    }
+
+    // Boot Sequence
+    initOptionalFirebase();
+  </script>
+</body>
+</html>
