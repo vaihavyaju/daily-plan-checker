@@ -3,33 +3,58 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#58cc02" />
-  <title>30-Day Sprint Quest</title>
+  <meta name="theme-color" content="#05080f" />
+  <title>SYSTEM • 30-Day Sprint Quest</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <style>
-    body { font-family: 'Nunito', sans-serif; background: #f7f7f7; color: #3c3c3c; }
-    .duo-card { background: #fff; border: 2px solid #e5e5e5; border-bottom-width: 5px; border-radius: 1.25rem; }
-    .duo-btn { border-bottom-width: 4px; transition: transform 0.08s ease; }
-    .duo-btn:active { transform: translateY(3px); border-bottom-width: 1px; }
-    @keyframes flamePop {
-      0% { transform: scale(0.4) rotate(-8deg); opacity: 0; }
-      60% { transform: scale(1.15) rotate(4deg); opacity: 1; }
-      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    :root {
+      --bg: #05080f;
+      --panel: #0a101d;
+      --cyan: #00e5ff;
+      --red: #ff3355;
+      --amber: #ffae00;
     }
-    .animate-flame { animation: flamePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: radial-gradient(circle at top, #0c192c 0%, #05080f 60%);
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .sys-box {
+      background: rgba(10, 16, 29, 0.92);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      box-shadow: 0 0 18px rgba(0, 229, 255, 0.08), inset 0 0 12px rgba(0, 229, 255, 0.04);
+    }
+    .sys-hero {
+      background: linear-gradient(180deg, rgba(0, 229, 255, 0.08) 0%, rgba(10, 16, 29, 0.96) 100%);
+      border: 1.5px solid #00e5ff;
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.18), inset 0 0 20px rgba(0, 229, 255, 0.08);
+    }
+    .sys-penalty {
+      background: rgba(45, 8, 16, 0.85);
+      border: 1.5px solid #ff3355;
+      box-shadow: 0 0 24px rgba(255, 51, 85, 0.2);
+    }
+    .sys-btn {
+      background: rgba(0, 229, 255, 0.14);
+      border: 1.5px solid #00e5ff;
+      color: #00e5ff;
+      transition: all 0.12s ease;
+    }
+    .sys-btn:hover { background: rgba(0, 229, 255, 0.25); }
+    .sys-btn:active { transform: scale(0.98); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="flex flex-col">
 
 <script>
-  // 1. OWNER SECURITY: Matches your actual signed-in email
   const OWNER_IDENTIFIER = "vaihavyaju@gmail.com";
 
-  // 2. PRE-BAKED CLOUD SYNC (sprint-quest-3f539)
   const BAKED_FIREBASE_CONFIG = {
     apiKey: "AIzaSyB4K9UylwVMrnNQsfN2wSgoBvVegZu5Ec8",
     authDomain: "sprint-quest-3f539.firebaseapp.com",
@@ -39,221 +64,184 @@
     appId: "1:344425312096:web:c19e12a8fdf8cbb872f885"
   };
 
-  // 3. PRE-LOADED 30-DAY SCHEDULE
   const DEFAULT_SCHEDULE_BLOCKS = [
-    { id: "blk_1797221562280", icon: "🌅", time: "6:30 AM – 8:00 AM", title: "Wake up, fresh up, breakfast & morning formula/flashcard warm-up", mins: 90, xp: 25, targetGoal: "30 consecutive 6:30 AM wake-ups; zero skipped morning routines" },
-    { id: "blk_1797221678575", icon: "📝", time: "8:45 AM – 9:30 AM", title: "College Daily Assessment (active focus, zero zoning out)", mins: 45, xp: 25, targetGoal: "100% assessment attendance; log weak topics immediately" },
-    { id: "blk_1797221700497", icon: "🧠", time: "9:30 AM – 10:25 AM", title: "Quantitative Aptitude Practice (sub-60s drills: Ratios, Ages, Number System)", mins: 55, xp: 25, targetGoal: "Complete 300+ timed aptitude MCQs across core placement modules" },
-    { id: "blk_1797221719642", icon: "⚡", time: "10:45 AM – 12:30 PM", title: "Core EEE Topic / College Lecture (active notes & numericals)", mins: 105, xp: 25, targetGoal: "Master Power Systems (Load Flow, Protection) & Control/PID fundamentals" },
-    { id: "blk_1797221738391", icon: "🛠️", time: "1:30 PM – 3:10 PM", title: "Mini Project & Mock Interview / Lab Execution", mins: 100, xp: 25, targetGoal: "Complete project milestones & 12+ crisp technical mock answers" },
-    { id: "blk_1797221752340", icon: "🎙️", time: "3:30 PM – 5:30 PM", title: "Communication Session & Evening Commute / Decompress", mins: 120, xp: 25, targetGoal: "Deliver structured 60s self-intros & technical explanations fluently" },
-    { id: "blk_1797221755220", icon: "🤖", time: "5:50 PM – 7:00 PM", title: "e-Yantra Stage 2 (Echo Balancer) — Task 4C Hardware & Control", mins: 70, xp: 35, targetGoal: "Complete Task 4C robot frame assembly, sensor integration & PID tuning" },
-    { id: "blk_1797221755921", icon: "🍽️", time: "7:40 PM – 8:00 PM", title: "Quick Dinner & Night Class Prep (arrive by 7:40 PM sharp)", mins: 20, xp: 20, targetGoal: "Zero late arrivals to 8:00 PM night class" },
-    { id: "blk_1797221784228", icon: "📚", time: "8:00 PM – 10:00 PM", title: "Night Class (focused listening & live problem solving)", mins: 120, xp: 30, targetGoal: "Complete 100% of night class problem sets in-session" },
-    { id: "blk_1797221798508", icon: "🎬", time: "10:00 PM – 10:45 PM", title: "Core EEE Revision / YouTube Script & Recording + Daily Log", mins: 45, xp: 25, targetGoal: "Publish 4–6 YouTube videos & mark all daily Sprint Quest tasks before sleep" }
+    { id: "blk_1797221562280", time: "06:30 AM – 08:00 AM", title: "Wake up, fresh up, breakfast & morning formula warm-up", xp: 25, targetGoal: "30 consecutive 6:30 AM wake-ups" },
+    { id: "blk_1797221678575", time: "08:45 AM – 09:30 AM", title: "College Daily Assessment (active focus)", xp: 25, targetGoal: "100% assessment attendance" },
+    { id: "blk_1797221700497", time: "09:30 AM – 10:25 AM", title: "Quantitative Aptitude Practice (sub-60s drills)", xp: 25, targetGoal: "Complete 300+ timed aptitude MCQs" },
+    { id: "blk_1797221719642", time: "10:45 AM – 12:30 PM", title: "Core EEE Topic / College Lecture", xp: 25, targetGoal: "Master Power Systems & Control/PID fundamentals" },
+    { id: "blk_1797221738391", time: "01:30 PM – 03:10 PM", title: "Mini Project & Mock Interview / Lab Execution", xp: 25, targetGoal: "Complete project milestones & 12+ mock answers" },
+    { id: "blk_1797221752340", time: "03:30 PM – 05:30 PM", title: "Communication Session & Evening Commute", xp: 25, targetGoal: "Deliver crisp 60s intros & technical explanations" },
+    { id: "blk_1797221755220", time: "05:50 PM – 07:00 PM", title: "e-Yantra Stage 2 (Echo Balancer) — Task 4C Hardware", xp: 35, targetGoal: "Complete Task 4C robot frame & PID tuning" },
+    { id: "blk_1797221755921", time: "07:40 PM – 08:00 PM", title: "Quick Dinner & Night Class Prep", xp: 20, targetGoal: "Zero late arrivals to 8:00 PM night class" },
+    { id: "blk_1797221784228", time: "08:00 PM – 10:00 PM", title: "Night Class (live problem solving)", xp: 30, targetGoal: "Finish 100% of problem sets in-session" },
+    { id: "blk_1797221798508", time: "10:00 PM – 10:45 PM", title: "Core EEE Revision / YouTube Script & Daily Log", xp: 25, targetGoal: "Log all Sprint Quest tasks before sleep" }
   ];
 
-  // Local YYYY-MM-DD helper (avoids UTC offset shifting the day)
   function getTodayISO() {
     const d = new Date();
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${y}-${m}-${day}`;
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   }
 </script>
 
-<!-- LOADING SCREEN (restores saved session automatically) -->
+<!-- LOADING -->
 <div id="loadingScreen" class="flex-1 flex items-center justify-center p-4">
-  <div class="duo-card p-6 text-center max-w-xs w-full">
-    <div class="text-4xl mb-2">⚡</div>
-    <p class="font-black text-gray-700 text-sm">Syncing your Sprint Quest…</p>
+  <div class="sys-box rounded-xl p-6 text-center max-w-xs w-full">
+    <p class="mono text-[#00e5ff] text-xs font-bold tracking-widest animate-pulse">[ CONNECTING TO SYSTEM… ]</p>
   </div>
 </div>
 
-<!-- DUOLINGO-STYLE STREAK CELEBRATION OVERLAY -->
-<div id="streakModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-  <div class="duo-card max-w-sm w-full p-7 text-center animate-flame border-orange-300">
-    <div class="w-24 h-24 mx-auto rounded-full bg-orange-100 flex items-center justify-center text-6xl mb-4 shadow-inner">🔥</div>
-    <p class="text-xs font-black uppercase tracking-widest text-orange-500">100% Day Complete!</p>
-    <h2 id="streakModalCount" class="text-4xl font-black text-orange-500 mt-1">1 Day Streak!</h2>
-    <p class="text-sm font-bold text-gray-500 mt-2">Every single block for today is done. Keep the flame alive tomorrow!</p>
-    <div id="streakWeekRow" class="grid grid-cols-7 gap-1.5 my-5 bg-orange-50 p-3 rounded-2xl border border-orange-200"></div>
-    <button onclick="document.getElementById('streakModal').classList.add('hidden')" class="duo-btn w-full py-3.5 rounded-2xl bg-[#ff9600] border-[#cc7800] text-white font-black uppercase tracking-wider text-sm">
-      Continue Quest
-    </button>
-  </div>
-</div>
-
-<!-- FULL SCHEDULE & END-OF-MONTH GOAL EDITOR MODAL -->
-<div id="editorModal" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
-  <div class="duo-card max-w-2xl w-full p-5 my-8 space-y-4 max-h-[90vh] overflow-y-auto">
-    <div class="flex items-center justify-between border-b pb-3">
-      <div>
-        <h2 class="text-lg font-black text-gray-800">⚙️ Customize Schedule & Goals</h2>
-        <p class="text-xs font-bold text-gray-400">Changes sync immediately to both your phone and laptop.</p>
-      </div>
-      <button onclick="closeEditor()" class="px-3 py-1.5 rounded-xl bg-gray-100 font-black text-xs text-gray-600">✕ Close</button>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-gray-50 p-3 rounded-2xl border">
-      <div>
-        <label class="block text-[11px] font-black uppercase text-gray-500 mb-1">Sprint Title</label>
-        <input id="editSprintTitle" type="text" class="w-full px-3 py-2 rounded-xl border-2 border-gray-200 font-bold text-sm" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-black uppercase text-gray-500 mb-1">Start Date</label>
-        <input id="editStartDate" type="date" class="w-full px-3 py-2 rounded-xl border-2 border-gray-200 font-bold text-sm" />
-      </div>
-      <div>
-        <label class="block text-[11px] font-black uppercase text-gray-500 mb-1">Active Days</label>
-        <input id="editActiveDays" type="number" min="7" max="90" class="w-full px-3 py-2 rounded-xl border-2 border-gray-200 font-bold text-sm" />
-      </div>
-    </div>
-
-    <div id="editorBlocksList" class="space-y-3"></div>
-
-    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t">
-      <button onclick="addEditorBlock()" class="duo-btn px-4 py-2.5 rounded-xl bg-blue-500 border-blue-700 text-white font-black text-xs">
-        + Add Time Block
-      </button>
-      <div class="flex gap-2">
-        <button onclick="closeEditor()" class="px-4 py-2.5 rounded-xl bg-gray-100 font-black text-xs text-gray-600">Cancel</button>
-        <button onclick="saveScheduleChanges()" class="duo-btn px-5 py-2.5 rounded-xl bg-[#58cc02] border-[#46a302] text-white font-black text-xs uppercase">
-          Save & Sync Schedule
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- CLEAN LOGIN SCREEN -->
+<!-- LOGIN SCREEN -->
 <div id="authScreen" class="hidden flex-1 flex items-center justify-center p-4">
-  <div class="duo-card max-w-md w-full p-7">
-    <div class="flex items-center justify-between mb-4">
-      <span class="px-3 py-1 rounded-full bg-green-100 text-[#58cc02] text-xs font-black uppercase">30-Day Sprint Quest</span>
-      <span class="text-xs font-extrabold text-[#58cc02]">● Cloud Sync Active</span>
+  <div class="sys-box rounded-2xl max-w-sm w-full p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <span class="mono text-[11px] font-bold text-[#00e5ff] px-2.5 py-1 rounded border border-[#00e5ff]/40 bg-[#00e5ff]/10">SYSTEM ACCESS</span>
+      <span class="mono text-[10px] text-emerald-400">● SYNC ACTIVE</span>
     </div>
-    <h1 class="text-2xl font-black text-gray-800">Sign in to your Quest</h1>
-    <p class="text-sm font-semibold text-gray-500 mt-1">Use the same email on phone & laptop for live sync.</p>
-
-    <div class="flex gap-2 mt-5 bg-gray-100 p-1 rounded-xl">
-      <button id="tabSignIn" onclick="setAuthMode('signin')" class="flex-1 py-2 rounded-lg font-extrabold text-sm bg-white shadow text-gray-800">Sign In</button>
-      <button id="tabSignUp" onclick="setAuthMode('signup')" class="flex-1 py-2 rounded-lg font-extrabold text-sm text-gray-500">Create Account</button>
+    <h1 class="text-xl font-bold text-white tracking-wide">PLAYER LOGIN</h1>
+    <div class="flex gap-2 bg-slate-900/80 p-1 rounded-lg border border-slate-700/60">
+      <button id="tabSignIn" onclick="setAuthMode('signin')" class="flex-1 py-1.5 rounded mono text-xs font-bold bg-[#00e5ff]/20 text-[#00e5ff]">SIGN IN</button>
+      <button id="tabSignUp" onclick="setAuthMode('signup')" class="flex-1 py-1.5 rounded mono text-xs font-bold text-slate-400">REGISTER</button>
     </div>
-
-    <form id="authForm" onsubmit="handleAuth(event)" class="mt-4 space-y-3">
-      <div>
-        <label class="block text-xs font-black uppercase text-gray-500 mb-1">Email Address</label>
-        <input id="authUser" type="email" required placeholder="vaihavyaju@gmail.com" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 font-bold focus:border-[#58cc02] outline-none" />
-      </div>
-      <div>
-        <label class="block text-xs font-black uppercase text-gray-500 mb-1">Password</label>
-        <input id="authPass" type="password" required minlength="6" placeholder="Min 6 characters" class="w-full px-4 py-3 rounded-xl border-2 border-gray-200 font-bold focus:border-[#58cc02] outline-none" />
-      </div>
-      <p id="authError" class="hidden text-xs font-extrabold text-red-500"></p>
-      <button id="authSubmitBtn" type="submit" class="duo-btn w-full py-3.5 rounded-2xl bg-[#58cc02] border-[#46a302] text-white font-black uppercase tracking-wider text-sm mt-2">
-        Sign In →
+    <form onsubmit="handleAuth(event)" class="space-y-3">
+      <input id="authUser" type="email" required placeholder="vaihavyaju@gmail.com" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white mono outline-none focus:border-[#00e5ff]" />
+      <input id="authPass" type="password" required minlength="6" placeholder="Password (min 6 chars)" class="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white mono outline-none focus:border-[#00e5ff]" />
+      <p id="authError" class="hidden mono text-xs text-rose-400"></p>
+      <button id="authSubmitBtn" type="submit" class="sys-btn w-full py-3 rounded-lg mono font-bold text-xs tracking-widest uppercase">
+        [ ENTER SYSTEM ]
       </button>
     </form>
   </div>
 </div>
 
-<!-- MAIN DASHBOARD -->
-<div id="appScreen" class="hidden max-w-3xl w-full mx-auto p-4 pb-24 space-y-4">
-  <header class="duo-card p-4 flex flex-wrap items-center justify-between gap-3">
-    <div>
-      <h1 id="dashTitle" class="text-xl font-black text-gray-800">vaibhav's 30-Day Sprint</h1>
-      <p id="dashUserBadge" class="text-xs font-extrabold text-gray-400"></p>
+<!-- STREAK CELEBRATION OVERLAY (100% ONLY) -->
+<div id="streakModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="sys-hero rounded-2xl max-w-sm w-full p-6 text-center space-y-3">
+    <p class="mono text-[11px] text-[#00e5ff] tracking-widest">[ QUEST CLEARED ]</p>
+    <h2 id="streakModalCount" class="text-3xl font-bold text-[#ffae00] mono">STREAK: 01</h2>
+    <p class="text-xs text-slate-300">All daily objectives eliminated. Penalty Quest avoided.</p>
+    <button onclick="document.getElementById('streakModal').classList.add('hidden')" class="sys-btn w-full py-2.5 rounded-lg mono text-xs font-bold uppercase tracking-widest mt-2">
+      [ CONTINUE ]
+    </button>
+  </div>
+</div>
+
+<!-- EDIT SCHEDULE MODAL -->
+<div id="editorModal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+  <div class="sys-box rounded-2xl max-w-xl w-full p-5 my-6 space-y-4 max-h-[88vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-2">
+      <h2 class="mono text-sm font-bold text-[#00e5ff]">[ SYSTEM CONFIG • EDIT QUESTS ]</h2>
+      <button onclick="closeEditor()" class="mono text-xs text-slate-400 hover:text-white">✕</button>
     </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <div class="px-3 py-1.5 rounded-xl bg-orange-50 border-2 border-orange-200 flex items-center gap-1">
-        <span>🔥</span>
-        <span id="streakCount" class="font-black text-orange-600 text-sm">0</span>
-      </div>
-      <div class="px-3 py-1.5 rounded-xl bg-yellow-50 border-2 border-yellow-200 flex items-center gap-1">
-        <span>⚡</span>
-        <span id="xpCount" class="font-black text-yellow-600 text-sm">0 XP</span>
-      </div>
-      <button onclick="openEditor()" class="px-3 py-1.5 rounded-xl bg-blue-50 border-2 border-blue-200 text-blue-700 font-black text-xs">
-        ⚙️ Edit Schedule
-      </button>
-      <button id="ownerSecretBtn" onclick="toggleOwnerDrawer()" class="hidden px-3 py-1.5 rounded-xl bg-purple-100 border-2 border-purple-200 text-purple-700 font-black text-xs">
-        🛡️ Owner Vault
-      </button>
-      <button onclick="logout()" class="px-3 py-1.5 rounded-xl bg-gray-100 text-gray-600 font-black text-xs">Logout</button>
+    <div>
+      <label class="mono text-[10px] text-slate-400 uppercase">Penalty Rule</label>
+      <input id="editPenaltyText" type="text" class="w-full mt-1 px-3 py-2 rounded bg-slate-950 border border-rose-500/40 text-xs text-rose-200 mono" />
+    </div>
+    <div id="editorBlocksList" class="space-y-2.5"></div>
+    <div class="flex items-center justify-between pt-2 border-t border-slate-700">
+      <button onclick="addEditorBlock()" class="px-3 py-2 rounded border border-slate-600 mono text-[11px] text-slate-200">+ ADD OBJECTIVE</button>
+      <button onclick="saveScheduleChanges()" class="sys-btn px-4 py-2 rounded mono text-xs font-bold">[ SAVE ]</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN SYSTEM APP -->
+<div id="appScreen" class="hidden max-w-xl w-full mx-auto px-4 pt-4 pb-24 space-y-4">
+
+  <!-- TOP HUD -->
+  <header class="sys-box rounded-xl p-3.5 flex items-center justify-between gap-2">
+    <div class="min-w-0">
+      <div class="mono text-[11px] font-bold text-[#00e5ff] tracking-wider truncate">SYSTEM • 30-DAY SPRINT</div>
+      <div id="dashUserBadge" class="mono text-[10px] text-emerald-400 truncate">● SYNC ACTIVE</div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span class="mono text-[11px] font-bold px-2 py-1 rounded-full border border-[#ffae00]/60 text-[#ffae00] bg-[#ffae00]/10">🔥 <span id="streakCount">0</span></span>
+      <span class="mono text-[11px] font-bold px-2 py-1 rounded-full border border-[#00e5ff]/60 text-[#00e5ff] bg-[#00e5ff]/10"><span id="xpCount">0</span> XP</span>
+      <button onclick="openEditor()" class="mono text-[11px] px-2 py-1 rounded border border-slate-600 text-slate-200" title="Edit Schedule">⚙</button>
+      <button id="ownerSecretBtn" onclick="toggleOwnerDrawer()" class="hidden mono text-[11px] px-2 py-1 rounded border border-purple-400/70 text-purple-300 bg-purple-500/15" title="Owner Vault">🛡</button>
+      <button onclick="logout()" class="mono text-[11px] px-2 py-1 rounded border border-slate-700 text-slate-400">EXIT</button>
     </div>
   </header>
 
-  <section id="ownerDrawer" class="hidden duo-card p-5 border-purple-300 bg-purple-50/40 space-y-3">
+  <!-- OWNER VAULT DRAWER -->
+  <section id="ownerDrawer" class="hidden sys-box rounded-xl p-4 border-purple-400/60 space-y-2.5">
     <div class="flex items-center justify-between">
-      <h2 class="font-black text-purple-800 text-sm uppercase">🛡️ Private Owner Maintenance Vault</h2>
-      <button onclick="toggleOwnerDrawer()" class="text-xs font-black text-gray-400">Close ✕</button>
+      <span class="mono text-xs font-bold text-purple-300">[ OWNER VAULT ]</span>
+      <button onclick="toggleOwnerDrawer()" class="mono text-[11px] text-slate-400">✕</button>
     </div>
-    <p class="text-xs font-semibold text-gray-600">Visible strictly to your owner login. Export or restore full JSON backups.</p>
-    <div class="flex flex-wrap gap-2">
-      <button onclick="exportBackup()" class="duo-btn px-4 py-2 rounded-xl bg-purple-600 border-purple-800 text-white font-black text-xs">Download Backup JSON</button>
-      <label class="duo-btn px-4 py-2 rounded-xl bg-white border-gray-300 text-gray-700 font-black text-xs cursor-pointer">
-        Restore Backup JSON
+    <div class="flex gap-2">
+      <button onclick="exportBackup()" class="px-3 py-1.5 rounded bg-purple-600/30 border border-purple-400 text-purple-200 mono text-[11px]">EXPORT JSON</button>
+      <label class="px-3 py-1.5 rounded bg-slate-900 border border-slate-600 text-slate-200 mono text-[11px] cursor-pointer">
+        RESTORE JSON
         <input type="file" accept=".json" onchange="importBackup(event)" class="hidden" />
       </label>
     </div>
   </section>
 
-  <div class="flex gap-2 bg-gray-200/70 p-1 rounded-2xl">
-    <button id="viewTabToday" onclick="switchView('today')" class="flex-1 py-2.5 rounded-xl font-black text-xs uppercase bg-white shadow text-gray-800">📋 Daily Quest</button>
-    <button id="viewTabHeatmap" onclick="switchView('heatmap')" class="flex-1 py-2.5 rounded-xl font-black text-xs uppercase text-gray-500">📅 30-Day Heatmap & Goals</button>
-  </div>
+  <!-- QUEST VIEW -->
+  <main id="todayView" class="space-y-4">
+    <!-- HEADER & PROGRESS -->
+    <div class="text-center space-y-1">
+      <div class="flex items-center justify-between mono text-[10px] text-slate-400 px-1">
+        <button onclick="shiftDate(-1)" class="hover:text-[#00e5ff]">◀ PREV</button>
+        <span id="currentDateLabel" class="text-slate-200 font-bold"></span>
+        <button onclick="shiftDate(1)" class="hover:text-[#00e5ff]">NEXT ▶</button>
+      </div>
+      <h1 class="mono text-base sm:text-lg font-extrabold text-[#00e5ff] tracking-wide">[DAILY QUEST: BECOME STRONGER]</h1>
+    </div>
 
-  <div id="todayView" class="space-y-4">
-    <div class="duo-card p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <button onclick="shiftDate(-1)" class="px-3 py-1.5 rounded-xl bg-gray-100 font-black text-xs">◀ Prev Day</button>
-        <div class="text-center">
-          <span id="currentDateLabel" class="font-black text-gray-800 text-sm block"></span>
-          <span id="daySubLabel" class="text-[11px] font-bold text-gray-400"></span>
-        </div>
-        <button onclick="shiftDate(1)" class="px-3 py-1.5 rounded-xl bg-gray-100 font-black text-xs">Next Day ▶</button>
+    <div class="sys-box rounded-lg p-3 space-y-1.5">
+      <div class="flex justify-between mono text-[11px]">
+        <span id="progressSummaryText" class="text-slate-300">0 / 10 CLEARED</span>
+        <span id="progressPctText" class="text-[#00e5ff] font-bold">0%</span>
       </div>
-      <div class="w-full h-4 bg-gray-200 rounded-full overflow-hidden">
-        <div id="dayProgressBar" class="h-full bg-[#58cc02] transition-all duration-300" style="width: 0%"></div>
-      </div>
-      <div class="flex justify-between text-xs font-extrabold text-gray-500">
-        <span id="progressSummaryText">0 / 10 completed</span>
-        <span id="progressPctText">0%</span>
+      <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-slate-700/70">
+        <div id="dayProgressBar" class="h-full bg-gradient-to-r from-[#00b4d8] to-[#00e5ff] transition-all duration-300" style="width: 0%"></div>
       </div>
     </div>
 
-    <div id="blocksContainer" class="space-y-3"></div>
+    <!-- SINGLE CURRENT OBJECTIVE (Cleared tasks vanish!) -->
+    <div id="currentObjectiveBox"></div>
 
-    <div class="duo-card p-4 space-y-3">
-      <h3 class="text-xs font-black uppercase text-gray-500">⚡ Bonus Tasks for This Day</h3>
-      <div id="customTasksList" class="space-y-2"></div>
-      <div class="flex gap-2">
-        <input id="newCustomTaskInput" type="text" placeholder="Add an extra task for today..." class="flex-1 px-3 py-2 rounded-xl border-2 border-gray-200 text-sm font-bold outline-none focus:border-[#58cc02]" />
-        <button onclick="addCustomTask()" class="duo-btn px-4 py-2 rounded-xl bg-[#58cc02] border-[#46a302] text-white font-black text-xs">+ Add</button>
-      </div>
+    <!-- COMPACT UPCOMING LIST -->
+    <div id="upcomingSection" class="space-y-2">
+      <p class="mono text-[10px] text-slate-400 tracking-widest uppercase">[ UPCOMING OBJECTIVES ]</p>
+      <div id="upcomingList" class="space-y-1.5"></div>
     </div>
 
-    <div class="duo-card p-4 space-y-2">
-      <label class="text-xs font-black uppercase text-gray-500">📓 Daily Win / Blocker Log</label>
-      <textarea id="dailyNoteInput" rows="2" onblur="saveDailyNote()" placeholder="What went well today? Any topic to revise tomorrow?" class="w-full px-3 py-2 rounded-xl border-2 border-gray-200 text-sm font-semibold outline-none focus:border-blue-400"></textarea>
+    <!-- PENALTY NOTICE WITH LIVE COUNTDOWN -->
+    <div id="penaltyBox" class="sys-penalty rounded-xl p-4 text-center space-y-1.5">
+      <p class="mono text-xs font-extrabold text-[#ff3355] tracking-widest">⚠ PENALTY NOTICE</p>
+      <p id="penaltyTextDisplay" class="mono text-[11px] text-rose-200">PENALTY: 100 PUSH-UPS, 100 SIT-UPS & NO SCREEN TIME FOR 1 HOUR</p>
+      <p id="countdownTimer" class="mono text-xs font-bold text-[#ffae00]">Time Remaining: --H --M</p>
     </div>
-  </div>
+  </main>
 
-  <div id="heatmapView" class="hidden space-y-4">
-    <div class="duo-card p-5 space-y-3">
-      <h2 class="font-black text-gray-800 text-base">📅 30-Day Sprint Consistency Grid</h2>
-      <p class="text-xs font-bold text-gray-500">Tap any date to jump there. Green = 100% completed, Yellow = in progress, Blue = Sunday Rest Freeze.</p>
-      <div id="heatmapGrid" class="grid grid-cols-5 sm:grid-cols-7 gap-2 pt-2"></div>
-    </div>
+  <!-- HEATMAP VIEW -->
+  <section id="heatmapView" class="hidden sys-box rounded-xl p-4 space-y-3">
+    <h2 class="mono text-xs font-bold text-[#00e5ff] tracking-widest">[ 30-DAY CONSISTENCY GRID ]</h2>
+    <div id="heatmapGrid" class="grid grid-cols-5 sm:grid-cols-7 gap-1.5"></div>
+  </section>
 
-    <div class="duo-card p-5 space-y-3">
-      <h2 class="font-black text-gray-800 text-base">🎯 End-of-Month Target Milestones</h2>
-      <div id="goalsSummaryList" class="space-y-2"></div>
+  <!-- BONUS TASK VIEW -->
+  <section id="bonusView" class="hidden sys-box rounded-xl p-4 space-y-3">
+    <h2 class="mono text-xs font-bold text-[#00e5ff] tracking-widest">[ BONUS QUESTS ]</h2>
+    <div id="customTasksList" class="space-y-2"></div>
+    <div class="flex gap-2">
+      <input id="newCustomTaskInput" type="text" placeholder="Add bonus task…" class="flex-1 px-3 py-2 rounded bg-slate-950 border border-slate-700 text-xs text-white mono outline-none focus:border-[#00e5ff]" />
+      <button onclick="addCustomTask()" class="sys-btn px-3 py-2 rounded mono text-xs font-bold">+ ADD</button>
     </div>
-  </div>
+  </section>
 </div>
+
+<!-- FIXED BOTTOM NAV -->
+<nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 bg-[#05080f]/95 border-t border-[#00e5ff]/25 backdrop-blur-md">
+  <div class="max-w-xl mx-auto flex justify-around py-2.5 mono text-[11px] font-bold">
+    <button id="navQuest" onclick="switchView('today')" class="text-[#00e5ff]">[ QUEST ]</button>
+    <button id="navHeatmap" onclick="switchView('heatmap')" class="text-slate-400">[ HEATMAP ]</button>
+    <button id="navBonus" onclick="switchView('bonus')" class="text-slate-400">[ + BONUS ]</button>
+    <button id="navVault" onclick="toggleOwnerDrawer()" class="hidden text-purple-300">[ VAULT ]</button>
+  </div>
+</nav>
 
 <script>
   firebase.initializeApp(BAKED_FIREBASE_CONFIG);
@@ -268,10 +256,10 @@
 
   let userData = {
     config: {
-      sprintTitle: "vaibhav's 30-Day Sprint",
+      sprintTitle: "30-Day Sprint Quest",
       startDate: "2026-12-14",
       activeDaysCount: 30,
-      restDayOfWeek: 0,
+      penaltyText: "PENALTY: 100 PUSH-UPS, 100 SIT-UPS & NO SCREEN TIME FOR 1 HOUR",
       blocks: DEFAULT_SCHEDULE_BLOCKS
     },
     records: {},
@@ -279,22 +267,19 @@
     lastCelebratedDate: ""
   };
 
-  function playSuccessChime() {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-      osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.12, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.25);
-    } catch (e) {}
+  function updateCountdown() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24, 0, 0, 0);
+    const diff = midnight - now;
+    const h = String(Math.floor(diff / 3600000)).padStart(2, '0');
+    const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+    const el = document.getElementById('countdownTimer');
+    if (el) el.textContent = `Time Remaining: ${h}H ${m}M`;
   }
+  setInterval(updateCountdown, 30000);
+  updateCountdown();
 
-  // Persist login session automatically across refreshes on both laptop & phone
   auth.onAuthStateChanged((user) => {
     document.getElementById('loadingScreen').classList.add('hidden');
     if (user) {
@@ -304,15 +289,16 @@
       if (unsubscribeDoc) unsubscribeDoc();
       currentUserKey = null;
       document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('bottomNav').classList.add('hidden');
       document.getElementById('authScreen').classList.remove('hidden');
     }
   });
 
   function setAuthMode(mode) {
     authMode = mode;
-    document.getElementById('tabSignIn').className = mode === 'signin' ? "flex-1 py-2 rounded-lg font-extrabold text-sm bg-white shadow text-gray-800" : "flex-1 py-2 rounded-lg font-extrabold text-sm text-gray-500";
-    document.getElementById('tabSignUp').className = mode === 'signup' ? "flex-1 py-2 rounded-lg font-extrabold text-sm bg-white shadow text-gray-800" : "flex-1 py-2 rounded-lg font-extrabold text-sm text-gray-500";
-    document.getElementById('authSubmitBtn').textContent = mode === 'signin' ? "Sign In →" : "Create Private Account →";
+    document.getElementById('tabSignIn').className = mode === 'signin' ? "flex-1 py-1.5 rounded mono text-xs font-bold bg-[#00e5ff]/20 text-[#00e5ff]" : "flex-1 py-1.5 rounded mono text-xs font-bold text-slate-400";
+    document.getElementById('tabSignUp').className = mode === 'signup' ? "flex-1 py-1.5 rounded mono text-xs font-bold bg-[#00e5ff]/20 text-[#00e5ff]" : "flex-1 py-1.5 rounded mono text-xs font-bold text-slate-400";
+    document.getElementById('authSubmitBtn').textContent = mode === 'signin' ? "[ ENTER SYSTEM ]" : "[ CREATE HUNTER ]";
   }
 
   async function handleAuth(e) {
@@ -322,11 +308,8 @@
     const errEl = document.getElementById('authError');
     errEl.classList.add('hidden');
     try {
-      if (authMode === 'signup') {
-        await auth.createUserWithEmailAndPassword(email, pass);
-      } else {
-        await auth.signInWithEmailAndPassword(email, pass);
-      }
+      if (authMode === 'signup') await auth.createUserWithEmailAndPassword(email, pass);
+      else await auth.signInWithEmailAndPassword(email, pass);
     } catch (err) {
       errEl.textContent = err.message;
       errEl.classList.remove('hidden');
@@ -347,28 +330,20 @@
       } else {
         await saveUserData();
       }
-      enterDashboard(email);
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('bottomNav').classList.remove('hidden');
+      document.getElementById('dashUserBadge').textContent = `● ${email}`;
+
+      const isOwner = email === OWNER_IDENTIFIER.toLowerCase();
+      document.getElementById('ownerSecretBtn').classList.toggle('hidden', !isOwner);
+      document.getElementById('navVault').classList.toggle('hidden', !isOwner);
+      renderAll();
     });
   }
 
   async function saveUserData() {
-    if (currentUserKey) {
-      await db.collection('sprint_users').doc(currentUserKey).set(userData, { merge: true });
-    }
-  }
-
-  function enterDashboard(displayId) {
-    document.getElementById('authScreen').classList.add('hidden');
-    document.getElementById('appScreen').classList.remove('hidden');
-    document.getElementById('dashUserBadge').textContent = "Synced as: " + displayId;
-
-    if (displayId === OWNER_IDENTIFIER.toLowerCase()) {
-      document.getElementById('ownerSecretBtn').classList.remove('hidden');
-    } else {
-      document.getElementById('ownerSecretBtn').classList.add('hidden');
-      document.getElementById('ownerDrawer').classList.add('hidden');
-    }
-    renderAll();
+    if (currentUserKey) await db.collection('sprint_users').doc(currentUserKey).set(userData, { merge: true });
   }
 
   function toggleOwnerDrawer() { document.getElementById('ownerDrawer').classList.toggle('hidden'); }
@@ -377,18 +352,17 @@
   function switchView(view) {
     document.getElementById('todayView').classList.toggle('hidden', view !== 'today');
     document.getElementById('heatmapView').classList.toggle('hidden', view !== 'heatmap');
-    document.getElementById('viewTabToday').className = view === 'today' ? "flex-1 py-2.5 rounded-xl font-black text-xs uppercase bg-white shadow text-gray-800" : "flex-1 py-2.5 rounded-xl font-black text-xs uppercase text-gray-500";
-    document.getElementById('viewTabHeatmap').className = view === 'heatmap' ? "flex-1 py-2.5 rounded-xl font-black text-xs uppercase bg-white shadow text-gray-800" : "flex-1 py-2.5 rounded-xl font-black text-xs uppercase text-gray-500";
-    if (view === 'heatmap') renderHeatmapAndGoals();
+    document.getElementById('bonusView').classList.toggle('hidden', view !== 'bonus');
+    document.getElementById('navQuest').className = view === 'today' ? "text-[#00e5ff]" : "text-slate-400";
+    document.getElementById('navHeatmap').className = view === 'heatmap' ? "text-[#00e5ff]" : "text-slate-400";
+    document.getElementById('navBonus').className = view === 'bonus' ? "text-[#00e5ff]" : "text-slate-400";
+    if (view === 'heatmap') renderHeatmap();
   }
 
   function shiftDate(days) {
     const d = new Date(selectedDate + "T00:00:00");
     d.setDate(d.getDate() + days);
-    const y = d.getFullYear();
-    const m = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    selectedDate = `${y}-${m}-${day}`;
+    selectedDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     renderAll();
   }
 
@@ -399,13 +373,9 @@
     if (!userData.records[date].customTasks) userData.records[date].customTasks = [];
   }
 
-  async function toggleBlock(blockId) {
-    const date = selectedDate;
-    ensureDayRecord(date);
-    const cur = userData.records[date].blocks[blockId];
-    const next = cur === 'done' ? 'pending' : 'done';
-    userData.records[date].blocks[blockId] = next;
-    if (next === 'done') playSuccessChime();
+  async function clearBlock(blockId) {
+    ensureDayRecord(selectedDate);
+    userData.records[selectedDate].blocks[blockId] = 'done';
     renderAll();
     await saveUserData();
   }
@@ -424,198 +394,145 @@
   async function toggleCustomTask(idx) {
     ensureDayRecord(selectedDate);
     userData.records[selectedDate].customTasks[idx].done = !userData.records[selectedDate].customTasks[idx].done;
-    if (userData.records[selectedDate].customTasks[idx].done) playSuccessChime();
     renderAll();
     await saveUserData();
   }
 
-  async function saveDailyNote() {
-    ensureDayRecord(selectedDate);
-    userData.records[selectedDate].note = document.getElementById('dailyNoteInput').value;
-    await saveUserData();
-  }
-
   function renderAll() {
-    const date = selectedDate;
-    ensureDayRecord(date);
-    document.getElementById('dashTitle').textContent = userData.config.sprintTitle || "vaibhav's 30-Day Sprint";
-    document.getElementById('currentDateLabel').textContent = date;
-
-    const dObj = new Date(date + "T00:00:00");
-    const dayNames = ["Sunday (Rest & Freeze)", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    document.getElementById('daySubLabel').textContent = dayNames[dObj.getDay()] + (date === getTodayISO() ? " • Today" : "");
-
-    const container = document.getElementById('blocksContainer');
-    container.innerHTML = '';
+    ensureDayRecord(selectedDate);
+    const isToday = selectedDate === getTodayISO();
+    document.getElementById('currentDateLabel').textContent = selectedDate + (isToday ? " • TODAY" : "");
+    document.getElementById('penaltyTextDisplay').textContent = userData.config.penaltyText || "PENALTY: 100 PUSH-UPS, 100 SIT-UPS & NO SCREEN TIME FOR 1 HOUR";
 
     const blocks = userData.config.blocks || DEFAULT_SCHEDULE_BLOCKS;
-    const dayRec = userData.records[date].blocks;
-    let doneCount = 0;
-    let totalXP = 0;
+    const dayRec = userData.records[selectedDate].blocks;
+    const pending = blocks.filter(b => dayRec[b.id] !== 'done');
+    const doneCount = blocks.length - pending.length;
 
+    let totalXP = 0;
     Object.values(userData.records).forEach(r => {
       if (r.blocks) Object.values(r.blocks).forEach(st => { if (st === 'done') totalXP += 25; });
       if (r.customTasks) r.customTasks.forEach(ct => { if (ct.done) totalXP += 15; });
     });
 
-    if (dObj.getDay() === 0) {
-      const restBanner = document.createElement('div');
-      restBanner.className = "duo-card p-3 bg-blue-50 border-blue-200 text-center text-xs font-black text-blue-600";
-      restBanner.textContent = "🛡️ Weekly Sunday Rest & Catch-Up Day — Streak Freeze Protected!";
-      container.appendChild(restBanner);
-    }
-
-    blocks.forEach(b => {
-      const isDone = dayRec[b.id] === 'done';
-      if (isDone) doneCount++;
-      const card = document.createElement('div');
-      card.className = `duo-card p-4 flex items-center justify-between gap-3 cursor-pointer ${isDone ? 'border-[#58cc02] bg-green-50/40' : ''}`;
-      card.onclick = () => toggleBlock(b.id);
-      card.innerHTML = `
-        <div class="flex items-start gap-3">
-          <span class="text-2xl mt-0.5">${b.icon || '📌'}</span>
-          <div>
-            <span class="text-xs font-black text-gray-400">${b.time} • +${b.xp || 25} XP</span>
-            <h3 class="font-black text-gray-800 text-sm ${isDone ? 'line-through text-gray-400' : ''}">${b.title}</h3>
-            ${b.targetGoal ? `<p class="text-xs font-bold text-gray-500 mt-0.5">🎯 ${b.targetGoal}</p>` : ''}
-          </div>
-        </div>
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-black text-white shrink-0 ${isDone ? 'bg-[#58cc02]' : 'bg-gray-200 text-gray-400'}">✓</div>
-      `;
-      container.appendChild(card);
-    });
-
-    const customList = document.getElementById('customTasksList');
-    customList.innerHTML = '';
-    userData.records[date].customTasks.forEach((ct, i) => {
-      const row = document.createElement('div');
-      row.className = "flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border cursor-pointer";
-      row.onclick = () => toggleCustomTask(i);
-      row.innerHTML = `<span class="text-sm font-bold ${ct.done ? 'line-through text-gray-400' : 'text-gray-700'}">${ct.title}</span><span class="px-2 py-0.5 rounded-lg text-xs font-black ${ct.done ? 'bg-[#58cc02] text-white' : 'bg-gray-200 text-gray-500'}">${ct.done ? 'Done' : '+15 XP'}</span>`;
-      customList.appendChild(row);
-    });
-
-    document.getElementById('dailyNoteInput').value = userData.records[date].note || '';
-
     const pct = blocks.length ? Math.round((doneCount / blocks.length) * 100) : 0;
     document.getElementById('dayProgressBar').style.width = pct + '%';
-    document.getElementById('progressSummaryText').textContent = `${doneCount} / ${blocks.length} blocks completed`;
-    document.getElementById('progressPctText').textContent = pct + '%';
-    document.getElementById('xpCount').textContent = totalXP + ' XP';
+    document.getElementById('progressSummaryText').textContent = `${doneCount} / ${blocks.length} OBJECTIVES CLEARED`;
+    document.getElementById('progressPctText').textContent = `${pct}%`;
+    document.getElementById('xpCount').textContent = totalXP;
 
-    // Streak ONLY triggers when ALL blocks (100%) are finished for the day
-    if (blocks.length > 0 && doneCount === blocks.length && userData.lastCelebratedDate !== date) {
-      userData.lastCelebratedDate = date;
+    // Hero current objective (only 1 at a time; cleared ones vanish)
+    const heroBox = document.getElementById('currentObjectiveBox');
+    const upcomingSec = document.getElementById('upcomingSection');
+    const penaltyBox = document.getElementById('penaltyBox');
+
+    if (pending.length === 0) {
+      heroBox.innerHTML = `
+        <div class="sys-hero rounded-2xl p-6 text-center space-y-2">
+          <p class="mono text-xs text-emerald-400 tracking-widest">[ ALL OBJECTIVES CLEARED ]</p>
+          <h2 class="text-2xl font-bold text-white">DAY COMPLETE</h2>
+          <p class="mono text-[11px] text-slate-300">Penalty Quest cancelled for ${selectedDate}.</p>
+        </div>`;
+      upcomingSec.classList.add('hidden');
+      penaltyBox.classList.add('hidden');
+    } else {
+      const cur = pending[0];
+      heroBox.innerHTML = `
+        <div class="sys-hero rounded-2xl p-5 text-center space-y-3">
+          <span class="mono text-[10px] font-bold px-3 py-1 rounded bg-[#00e5ff]/20 border border-[#00e5ff]/60 text-[#00e5ff] tracking-widest">▼ CURRENT OBJECTIVE</span>
+          <div class="mono text-xs text-slate-300 pt-1">[ ${cur.time} ] • +${cur.xp || 25} XP</div>
+          <h2 class="text-xl font-bold text-white leading-snug">${cur.title}</h2>
+          ${cur.targetGoal ? `<p class="mono text-[11px] text-[#00e5ff]/85">🎯 ${cur.targetGoal}</p>` : ''}
+          <button onclick="clearBlock('${cur.id}')" class="sys-btn w-full py-3.5 rounded-xl mono font-extrabold text-xs tracking-widest uppercase mt-2">
+            [ CLEAR OBJECTIVE ]
+          </button>
+        </div>`;
+
+      penaltyBox.classList.remove('hidden');
+      const rest = pending.slice(1);
+      if (rest.length > 0) {
+        upcomingSec.classList.remove('hidden');
+        document.getElementById('upcomingList').innerHTML = rest.map(b => `
+          <div class="sys-box rounded-lg px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="mono text-[10px] text-[#00e5ff]/80">${b.time} • +${b.xp || 25} XP</div>
+              <div class="text-xs font-semibold text-slate-200 truncate">${b.title}</div>
+            </div>
+            <button onclick="clearBlock('${b.id}')" class="mono text-[10px] px-2 py-1 rounded border border-[#00e5ff]/40 text-[#00e5ff] shrink-0">DONE</button>
+          </div>`).join('');
+      } else {
+        upcomingSec.classList.add('hidden');
+      }
+    }
+
+    // Bonus tasks
+    const ctList = document.getElementById('customTasksList');
+    const cts = userData.records[selectedDate].customTasks.filter(ct => !ct.done);
+    ctList.innerHTML = cts.length ? cts.map((ct, i) => {
+      const realIdx = userData.records[selectedDate].customTasks.indexOf(ct);
+      return `<div class="flex items-center justify-between p-2.5 rounded bg-slate-900 border border-slate-700">
+        <span class="mono text-xs text-slate-200">${ct.title}</span>
+        <button onclick="toggleCustomTask(${realIdx})" class="mono text-[10px] px-2 py-1 rounded border border-[#00e5ff]/50 text-[#00e5ff]">CLEAR</button>
+      </div>`;
+    }).join('') : `<p class="mono text-[11px] text-slate-500">No pending bonus quests.</p>`;
+
+    // Strict 100% Streak Rule
+    if (blocks.length > 0 && pending.length === 0 && userData.lastCelebratedDate !== selectedDate) {
+      userData.lastCelebratedDate = selectedDate;
       userData.streak = (userData.streak || 0) + 1;
-      document.getElementById('streakModalCount').textContent = userData.streak + (userData.streak === 1 ? " Day Streak!" : " Days Streak!");
-      const labels = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-      document.getElementById('streakWeekRow').innerHTML = labels.map((l, idx) =>
-        `<div class="text-xs font-black ${idx === 6 ? 'text-blue-400' : 'text-orange-600'}">${l}<br><span class="text-base">${idx === 6 ? '🛡️' : '🔥'}</span></div>`
-      ).join('');
+      document.getElementById('streakModalCount').textContent = `STREAK: ${String(userData.streak).padStart(2, '0')}`;
       document.getElementById('streakModal').classList.remove('hidden');
       saveUserData();
     }
     document.getElementById('streakCount').textContent = userData.streak || 0;
   }
 
-  function renderHeatmapAndGoals() {
+  function renderHeatmap() {
     const grid = document.getElementById('heatmapGrid');
     grid.innerHTML = '';
     const start = new Date((userData.config.startDate || "2026-12-14") + "T00:00:00");
-    const totalDays = userData.config.activeDaysCount || 30;
     const blocksCount = (userData.config.blocks || []).length || 1;
-
-    let created = 0;
-    let offset = 0;
-    while (created < totalDays + 6 && offset < 60) {
+    for (let i = 0; i < 30; i++) {
       const cur = new Date(start);
-      cur.setDate(start.getDate() + offset);
-      offset++;
-      const y = cur.getFullYear();
-      const m = String(cur.getMonth() + 1).padStart(2, '0');
-      const day = String(cur.getDate()).padStart(2, '0');
-      const iso = `${y}-${m}-${day}`;
-      const isSun = cur.getDay() === 0;
-      if (!isSun) created++;
-
+      cur.setDate(start.getDate() + i);
+      const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
       const rec = userData.records[iso] && userData.records[iso].blocks ? userData.records[iso].blocks : {};
       const done = Object.values(rec).filter(v => v === 'done').length;
       const pct = Math.round((done / blocksCount) * 100);
-
-      let bg = "bg-gray-100 border-gray-200 text-gray-500";
-      if (isSun) bg = "bg-blue-50 border-blue-200 text-blue-600";
-      else if (pct === 100) bg = "bg-[#58cc02] border-[#46a302] text-white";
-      else if (done > 0) bg = "bg-yellow-100 border-yellow-300 text-yellow-800";
-
-      const cell = document.createElement('button');
-      cell.className = `p-2 rounded-xl border-2 text-center font-black text-xs ${bg}`;
-      cell.onclick = () => { selectedDate = iso; switchView('today'); renderAll(); };
-      cell.innerHTML = `<div>${iso.slice(5)}</div><div class="text-[10px] opacity-80">${isSun ? '🛡️ Rest' : pct + '%'}</div>`;
-      grid.appendChild(cell);
+      let cls = "bg-slate-900 border-slate-700 text-slate-400";
+      if (pct === 100) cls = "bg-[#00e5ff]/25 border-[#00e5ff] text-[#00e5ff]";
+      else if (done > 0) cls = "bg-[#ffae00]/20 border-[#ffae00] text-[#ffae00]";
+      const btn = document.createElement('button');
+      btn.className = `p-2 rounded border mono text-[10px] font-bold ${cls}`;
+      btn.onclick = () => { selectedDate = iso; switchView('today'); renderAll(); };
+      btn.innerHTML = `${iso.slice(5)}<br>${pct}%`;
+      grid.appendChild(btn);
     }
-
-    const goalsList = document.getElementById('goalsSummaryList');
-    goalsList.innerHTML = (userData.config.blocks || []).map(b =>
-      `<div class="p-3 rounded-xl bg-gray-50 border flex items-start gap-2.5">
-        <span class="text-lg">${b.icon || '🎯'}</span>
-        <div>
-          <div class="text-xs font-black text-gray-800">${b.title} <span class="text-gray-400">(${b.time})</span></div>
-          <div class="text-xs font-bold text-[#58cc02] mt-0.5">Goal: ${b.targetGoal || 'Complete daily'}</div>
-        </div>
-      </div>`
-    ).join('');
   }
 
   function openEditor() {
-    document.getElementById('editSprintTitle').value = userData.config.sprintTitle || "vaibhav's 30-Day Sprint";
-    document.getElementById('editStartDate').value = userData.config.startDate || "2026-12-14";
-    document.getElementById('editActiveDays').value = userData.config.activeDaysCount || 30;
+    document.getElementById('editPenaltyText').value = userData.config.penaltyText || "PENALTY: 100 PUSH-UPS, 100 SIT-UPS & NO SCREEN TIME FOR 1 HOUR";
     editorDraftBlocks = JSON.parse(JSON.stringify(userData.config.blocks || DEFAULT_SCHEDULE_BLOCKS));
     renderEditorBlocks();
     document.getElementById('editorModal').classList.remove('hidden');
   }
-
   function closeEditor() { document.getElementById('editorModal').classList.add('hidden'); }
-
   function renderEditorBlocks() {
-    const list = document.getElementById('editorBlocksList');
-    list.innerHTML = editorDraftBlocks.map((b, i) => `
-      <div class="p-3 rounded-2xl border-2 border-gray-200 bg-white space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-black text-gray-400">Block #${i + 1}</span>
-          <div class="flex gap-1">
-            ${i > 0 ? `<button onclick="moveEditorBlock(${i}, -1)" class="px-2 py-0.5 rounded bg-gray-100 text-xs font-black">↑</button>` : ''}
-            ${i < editorDraftBlocks.length - 1 ? `<button onclick="moveEditorBlock(${i}, 1)" class="px-2 py-0.5 rounded bg-gray-100 text-xs font-black">↓</button>` : ''}
-            <button onclick="removeEditorBlock(${i})" class="px-2 py-0.5 rounded bg-red-50 text-red-600 text-xs font-black">Delete</button>
-          </div>
+    document.getElementById('editorBlocksList').innerHTML = editorDraftBlocks.map((b, i) => `
+      <div class="p-2.5 rounded bg-slate-950 border border-slate-700 space-y-1.5">
+        <div class="flex gap-2">
+          <input value="${b.time}" onchange="editorDraftBlocks[${i}].time = this.value" class="w-1/2 px-2 py-1 rounded bg-slate-900 border border-slate-700 text-[11px] mono text-white" />
+          <button onclick="editorDraftBlocks.splice(${i},1);renderEditorBlocks()" class="ml-auto mono text-[10px] text-rose-400">DEL</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <input value="${b.time}" onchange="editorDraftBlocks[${i}].time = this.value" placeholder="Time (e.g. 6:00 PM – 7:00 PM)" class="px-3 py-1.5 rounded-xl border text-xs font-bold" />
-          <input value="${b.title}" onchange="editorDraftBlocks[${i}].title = this.value" placeholder="Task Title" class="sm:col-span-2 px-3 py-1.5 rounded-xl border text-xs font-bold" />
-        </div>
-        <input value="${b.targetGoal || ''}" onchange="editorDraftBlocks[${i}].targetGoal = this.value" placeholder="End-of-Month Goal for this block" class="w-full px-3 py-1.5 rounded-xl border text-xs font-semibold text-gray-600" />
-      </div>
-    `).join('');
+        <input value="${b.title}" onchange="editorDraftBlocks[${i}].title = this.value" class="w-full px-2 py-1 rounded bg-slate-900 border border-slate-700 text-xs text-white" />
+      </div>`).join('');
   }
-
   function addEditorBlock() {
-    editorDraftBlocks.push({ id: "blk_" + Date.now(), icon: "📌", time: "7:00 PM – 7:30 PM", title: "New Study / Practice Block", mins: 30, xp: 25, targetGoal: "Complete 30 sessions" });
+    editorDraftBlocks.push({ id: "blk_" + Date.now(), time: "07:00 PM – 07:30 PM", title: "New Objective", xp: 25, targetGoal: "" });
     renderEditorBlocks();
   }
-
-  function removeEditorBlock(idx) { editorDraftBlocks.splice(idx, 1); renderEditorBlocks(); }
-
-  function moveEditorBlock(idx, dir) {
-    const temp = editorDraftBlocks[idx];
-    editorDraftBlocks[idx] = editorDraftBlocks[idx + dir];
-    editorDraftBlocks[idx + dir] = temp;
-    renderEditorBlocks();
-  }
-
   async function saveScheduleChanges() {
-    userData.config.sprintTitle = document.getElementById('editSprintTitle').value.trim() || "30-Day Sprint Quest";
-    userData.config.startDate = document.getElementById('editStartDate').value || "2026-12-14";
-    userData.config.activeDaysCount = parseInt(document.getElementById('editActiveDays').value, 10) || 30;
+    userData.config.penaltyText = document.getElementById('editPenaltyText').value.trim();
     userData.config.blocks = editorDraftBlocks;
     closeEditor();
     renderAll();
@@ -626,20 +543,17 @@
     const blob = new Blob([JSON.stringify(userData, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `Sprint_Backup_${selectedDate}.json`;
+    a.download = `System_Backup_${selectedDate}.json`;
     a.click();
   }
-
   function importBackup(e) {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
     reader.onload = async (ev) => {
-      const parsed = JSON.parse(ev.target.result);
-      userData = { ...userData, ...parsed };
+      userData = { ...userData, ...JSON.parse(ev.target.result) };
       await saveUserData();
       renderAll();
-      alert("Schedule & progress restored to Cloud!");
     };
     reader.readAsText(file);
   }
